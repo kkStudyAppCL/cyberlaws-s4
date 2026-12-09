@@ -12,7 +12,7 @@ const firebaseConfig = {
   messagingSenderId: "919067551498",
   appId: "1:919067551498:web:551f1dce8836ee99363cf3"
 };
-const ADMIN_EMAILS = ["teacher@example.com"];
+const ADMIN_EMAILS = ["kolimarathi@gmail.com"];
 // Firebase App Check (README, Part E): makes the database answer only this website.
 // Paste your reCAPTCHA v3 SITE key here (leave as is to switch App Check off).
 const APPCHECK_SITE_KEY = "PASTE_RECAPTCHA_V3_SITE_KEY";
