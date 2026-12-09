@@ -4,7 +4,7 @@ service cloud.firestore {
 
     // The teacher: replace the e-mail (lower case). It must match ADMIN_EMAILS in firebase-sync.js.
     function isAdmin() {
-      return request.auth != null && request.auth.token.email.lower() == "teacher@example.com";
+      return request.auth != null && request.auth.token.email.lower() == "kolimarathi@gmail.com";
     }
     // A student whose registration the teacher has approved
     function isApproved() {
