@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KK Learning App - Cyber Law</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c4f55">
+<meta name="description" content="KK Learning App - Cyber Law: study notes, stories, practice and exam help">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KK Learning App - Cyber Law">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#eef3f3; --surface:#ffffff; --surface-2:#e4efee; --line:#d3e1e0;
+  --ink:#16302f; --muted:#5b7372; --accent:#0d6a70; --accent-ink:#ffffff;
+  --head-a:#0f6a6f; --head-b:#0a3f47; --chip:#ffffff26;
+  --warn:#a35d00; --warn-bg:#fff4e2; --ok:#1f7a4a;
+  --font-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --font-body:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --radius:12px; --col:720px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1617; --surface:#132324; --surface-2:#1a3133; --line:#244042;
+  --ink:#dceceb; --muted:#93b0ae; --accent:#5cc4c4; --accent-ink:#06292b;
+  --head-a:#0d4e53; --head-b:#072a30; --chip:#ffffff1f;
+  --warn:#ffb85c; --warn-bg:#3a2a12; --ok:#6ad49a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1617; --surface:#132324; --surface-2:#1a3133; --line:#244042;
+  --ink:#dceceb; --muted:#93b0ae; --accent:#5cc4c4; --accent-ink:#06292b;
+  --head-a:#0d4e53; --head-b:#072a30; --chip:#ffffff1f;
+  --warn:#ffb85c; --warn-bg:#3a2a12; --ok:#6ad49a; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* Header */
+.hero{background:linear-gradient(120deg,var(--head-a),var(--head-b));color:#fff;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.wrap{max-width:var(--col);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.eyebrow{font-size:12.5px;opacity:.85;letter-spacing:.02em;margin:0;min-width:0}
+.hero h1{font-size:clamp(28px,6vw,36px);font-weight:700;margin-top:10px;letter-spacing:-.01em}
+.sub{font-size:14px;opacity:.9;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border:1px solid #ffffff33;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.theme-btn{flex:none;background:var(--chip);color:#fff;border:1px solid #ffffff40;border-radius:999px;
+  font:600 12px var(--font-body);padding:7px 12px;cursor:pointer;line-height:1.2}
+
+main{padding-block:16px}
+.view{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.card h2{font-size:17px;color:var(--accent);font-weight:600;margin-bottom:10px}
+.card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.small{font-size:13.5px;color:var(--muted)}
+
+.gate-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.gate-tabs button,.fchip{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.gate-tabs button.on,.fchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;text-align:left;padding:0}
+.admin-form{display:grid;gap:8px;max-width:360px}
+.admin-form input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.admin-err{color:var(--warn);font-weight:600;min-height:1.2em}
+.admin-ok{color:var(--ok);font-weight:600}
+.btn{font:600 14px var(--font-body);border:1.5px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 16px;cursor:pointer;margin:2px}
+.btn:hover{background:var(--surface-2)}
+.btn.solid{background:var(--accent);color:var(--accent-ink);font-size:16px;padding:11px 24px}
+.btn[disabled]{opacity:.5;cursor:default}
+</style>
+</head>
+<body class="locked">
+<header class="hero"><div class="wrap"><div class="hero-top"><p class="eyebrow">KK Learning App - Cyber Law</p></div><h1>Cyber Laws</h1></div></header>
+<main class="wrap" id="stub"><div class="card" id="stubBox"><h2>Loading…</h2></div></main>
+<script type="module" src="firebase-sync.js"></script>
+<script>!function(){var e=document.getElementById("stubBox"),t="login",n="",o=!1,a={},r={state:"init"},i=!1,l=!1;function s(e){return String(null==e?"":e).replace(/[&<>"']/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]})}function d(){return window.CLCloud}function c(){var l=r.state,c="";if(d())if(d().configured)if("init"===l||"checking"===l||i)e.innerHTML='<h2>Checking your login…</h2><p class="small">Please wait.</p>';else if("error"!==l){var u=n||r.notice||"",p=!/received|sent/i.test(u),m='<div class="gate-tabs"><button type="button" data-g="login" class="'+("login"===t?"on":"")+'">Login</button><button type="button" data-g="register" class="'+("register"===t?"on":"")+'">Register</button></div>';c="login"===t?m+'<form class="admin-form" id="loginForm"><input type="email" id="lgEmail" placeholder="E-mail id" autocomplete="username" required><input type="password" id="lgPass" placeholder="Password" autocomplete="current-password" required><button class="btn solid" type="submit"'+(o?" disabled":"")+">"+(o?"Please wait…":"Login")+'</button><button class="linkbtn" type="button" id="lgForgot">Forgot password?</button></form>':m+'<p class="small">Register once. The teacher will approve your registration, then you can log in with your e-mail id and password.</p><form class="admin-form" id="regForm"><input id="rgName" value="'+s(a.name)+'" placeholder="Full name (as on your college record)" autocomplete="name" required><input type="email" id="rgEmail" value="'+s(a.email)+'" placeholder="E-mail id (this is your login)" autocomplete="email" required><input id="rgRoll" value="'+s(a.roll)+'" placeholder="Roll number / enrolment number" required><input id="rgProg" value="'+s(a.programme)+'" placeholder="Programme and year (e.g. SY B.Sc. IT)" required><input type="password" id="rgPass" placeholder="Password (at least 10 characters)" minlength="10" autocomplete="new-password" required><input type="password" id="rgPass2" placeholder="Confirm password" minlength="10" autocomplete="new-password" required><label class="small"><input type="checkbox" id="rgOk" required> I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and the <a href="terms.html" target="_blank" rel="noopener">terms of use</a>. I agree that these details are used only to approve my access and run this study app, and that the notes are for my own study only.</label><button class="btn solid" type="submit"'+(o?" disabled":"")+">"+(o?"Please wait…":"Register")+"</button></form>",e.innerHTML="<h2>Student login</h2>"+c+'<div class="'+(p?"admin-err":"admin-ok")+'" id="gateMsg" aria-live="polite">'+s(u)+'</div><p class="small" style="margin-top:12px"><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a> · <a href="terms.html" target="_blank" rel="noopener">Terms of use and copyright</a></p><p class="small">© Course notes of KK Learning App - Cyber Law. For registered students only. Copying, sharing or publishing is not allowed.</p>'}else e.innerHTML='<h2>Cannot connect</h2><p class="admin-err">'+s(r.notice)+'</p><p><button class="btn solid" type="button" id="stReload">Try again</button></p>';else e.innerHTML='<h2>App not set up yet</h2><p class="small">The teacher has not connected the login service yet. See the setup guide.</p>';else e.innerHTML="<h2>Loading…</h2>"}function u(e){var t=(new DOMParser).parseFromString(e,"text/html"),n=[];Array.prototype.forEach.call(t.querySelectorAll("head style, body style"),function(e){var t=document.createElement("style");t.textContent=e.textContent,document.head.appendChild(t)}),Array.prototype.forEach.call(t.body.querySelectorAll("script"),function(e){n.push(e.textContent),e.parentNode.removeChild(e)}),document.body.className="locked",document.body.innerHTML=t.body.innerHTML,n.forEach(function(e){var t=document.createElement("script");t.textContent=e,document.head.appendChild(t),document.head.removeChild(t)})}function p(){i||(i=!0,c(),d().getContent("app").then(u).catch(function(t){var n;i=!1,"admin"===r.state?(n="",e.innerHTML="<h2>Publish the app</h2><p>The app itself is not in the database yet"+(n?" ("+s(n)+")":"")+'. Choose <b>app.html</b> from the content folder and press Publish.</p><p><input type="file" id="appFile" accept=".html"> <button class="btn solid" type="button" id="appGo">Publish</button></p><div class="admin-err" id="gateMsg"></div>'):(r={state:"error",notice:"The app could not be loaded. Check your internet connection, or contact Admin."},c())}))}function m(e){if(r=e,!l)return"approved"===e.state||"admin"===e.state?(l=!0,void p()):void c()}function g(){d()&&(d().configured?d().onAuth(m):c())}document.addEventListener("click",function(e){var o=e.target;if(o.closest){var a=o.closest("[data-g]");if(a)return t=a.getAttribute("data-g"),n="",r.notice="",void c();if("stReload"!==o.id){if("lgForgot"===o.id){var s=(document.getElementById("lgEmail").value||"").trim();if(!s)return n="Type your e-mail id first, then tap Forgot password.",void c();d().resetPassword(s).then(function(){n="A password reset link has been sent, if this e-mail is registered.",c()}).catch(function(e){n=e.message,c()})}if("appGo"===o.id){var u=document.getElementById("appFile").files[0],m=document.getElementById("gateMsg");if(!u)return void(m.textContent="Choose app.html first.");u.text().then(function(e){return d().putContent("app",e)}).then(function(){i=!1,l=!1,p()}).catch(function(){m.textContent="Could not publish. Check you are signed in as the teacher."})}}else location.reload()}}),document.addEventListener("submit",function(e){var i=e.target;if("loginForm"===i.id){e.preventDefault(),n="",r.notice="",o=!0;var s=document.getElementById("lgEmail").value.trim(),u=document.getElementById("lgPass").value;c(),d().login(s,u).then(function(){o=!1,l||c()}).catch(function(e){o=!1,n=e.message,c()})}if("regForm"===i.id){e.preventDefault(),n="";var p=function(e){return document.getElementById(e).value.trim()},m={name:p("rgName"),email:p("rgEmail"),roll:p("rgRoll"),programme:p("rgProg")},g=document.getElementById("rgPass").value,h=document.getElementById("rgPass2").value;if(a=m,g.length<10)return n="Use a password of at least 10 characters.",void c();if(g!==h)return n="The two passwords are not the same.",void c();o=!0,c(),d().register(m,g).then(function(){o=!1,a={},t="login",n="Registration received. You can log in after the admin approves it.",c()}).catch(function(e){o=!1,n=e.message,c()})}}),document.addEventListener("cl-cloud-ready",g),window.CLCloud?g():c(),setTimeout(function(){d()||(e.innerHTML='<h2>Cannot connect</h2><p class="admin-err">The login service did not respond. Check your internet connection and reload the page.</p>')},9e3)}();</script>
+</body>
+</html>

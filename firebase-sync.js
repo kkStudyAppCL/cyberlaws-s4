@@ -1,0 +1,199 @@
+// Cloud features for KK Learning App - Cyber Law. Needs your own free Firebase project (README, Part E).
+//   * Student registration, login and teacher approval
+//   * Chapter content is stored in Firestore and is sent ONLY to approved students (or the teacher)
+//   * Teacher panel: approvals, who is online now, total hits, chapter switches, content upload
+// 1. Paste your Firebase web-app config below.  2. Put the teacher's e-mail (lower case) in ADMIN_EMAILS
+//    and in firestore.rules (they must match).
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+const ADMIN_EMAILS = ["teacher@example.com"];
+// Firebase App Check (README, Part E): makes the database answer only this website.
+// Paste your reCAPTCHA v3 SITE key here (leave as is to switch App Check off).
+const APPCHECK_SITE_KEY = "PASTE_RECAPTCHA_V3_SITE_KEY";
+
+const BLOCKED = "Either not registered or if registered registration is not approved by admin. Contact Admin";
+
+if (firebaseConfig.apiKey.startsWith("PASTE")) {
+  window.CLCloud = { configured: false };
+  console.info("KK Learning App - Cyber Law: login is off (firebase-sync.js has no config yet).");
+  document.dispatchEvent(new CustomEvent("cl-cloud-ready"));
+} else {
+  const V = "10.12.2";
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const app = initializeApp(firebaseConfig);
+  if (!APPCHECK_SITE_KEY.startsWith("PASTE")) {
+    try {
+      const AC = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app-check.js`);
+      if (location.hostname === "localhost") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;   // for your own testing only
+      AC.initializeAppCheck(app, { provider: new AC.ReCaptchaV3Provider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+    } catch (e) { console.warn("App Check:", e.message); }
+  }
+  const auth = A.getAuth(app);
+  const db = F.getFirestore(app);          // memory cache only: nothing is kept for offline use
+  const KEY = "cyberlaws-sem4-progress-v1";
+  const authCbs = [], flagCbs = [];
+  let status = { state: "init", notice: "", user: null, student: null, isAdmin: false };
+  let lastFlags = null, registering = false, watchers = [], beatTimer = null, progressHandler = null;
+
+  const emit = () => authCbs.forEach(cb => cb(status));
+  // Append-only activity log of the teacher's actions (integrity and accountability)
+  const audit = (what, target) => F.addDoc(F.collection(db, "audit"), { who: (auth.currentUser && auth.currentUser.email) || "", what, target: target || "", ts: Date.now() }).catch(() => {});
+  // One login at a time: a random code that stays in this browser identifies "this device"
+  const deviceId = (() => { try { let d = localStorage.getItem("cl-device"); if (!d) { d = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("cl-device", d); } return d; } catch (e) { return String(Math.random()); } })();
+  const set = (s) => { status = Object.assign({ notice: "", user: null, student: null, isAdmin: false }, s); emit(); };
+  const stopWatchers = () => {
+    watchers.forEach(u => { try { u(); } catch (e) {} }); watchers = [];
+    if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+    if (progressHandler) { document.removeEventListener("cl-progress", progressHandler); progressHandler = null; }
+    lastFlags = null;
+  };
+  const watchFlags = () => {
+    watchers.push(F.onSnapshot(F.doc(db, "config", "chapters"), snap => {
+      lastFlags = snap.exists() ? (snap.data().enabled || null) : null;
+      flagCbs.forEach(cb => cb(lastFlags));
+    }, err => console.warn("chapter switches:", err.message)));
+  };
+
+  async function countHit(user, student) {
+    try {
+      if (sessionStorage.getItem("cl-hit")) return;
+      sessionStorage.setItem("cl-hit", String(Date.now()));
+      await F.setDoc(F.doc(db, "stats", "hits"), { total: F.increment(1) }, { merge: true });
+      await F.updateDoc(F.doc(db, "students", user.uid), { hits: F.increment(1), lastLogin: Date.now() });
+    } catch (e) { console.warn("hit count:", e.message); }
+  }
+  function startPresence(user, student) {
+    const since = Number(sessionStorage.getItem("cl-hit")) || Date.now();
+    const beat = () => {
+      if (document.visibilityState === "hidden") return;
+      F.setDoc(F.doc(db, "presence", user.uid), { name: student.name || "", email: user.email || "", since, ts: Date.now() }).catch(() => {});
+    };
+    beat(); beatTimer = setInterval(beat, 45000);
+    document.addEventListener("visibilitychange", beat);
+  }
+
+  A.onAuthStateChanged(auth, async user => {
+    if (registering) return;
+    stopWatchers();
+    if (!user) { set({ state: "out", notice: sessionStorage.getItem("cl-notice") || "" }); sessionStorage.removeItem("cl-notice"); return; }
+    const email = (user.email || "").toLowerCase();
+    if (ADMIN_EMAILS.includes(email)) {
+      set({ state: "admin", user, isAdmin: true });
+      watchFlags();
+      return;
+    }
+    set({ state: "checking", user });
+    let snap;
+    try { snap = await F.getDocFromServer(F.doc(db, "students", user.uid)); }
+    catch (e) { set({ state: "error", notice: "Could not reach the server. Check your internet connection and try again." }); return; }
+    if (!snap.exists() || snap.data().approved !== true) {
+      sessionStorage.setItem("cl-notice", BLOCKED);
+      await A.signOut(auth);
+      return;
+    }
+    const student = snap.data();
+    set({ state: "approved", user, student });
+    watchFlags();
+    countHit(user, student); startPresence(user, student);
+    // claim the single active session; any other device that holds it is signed out at once
+    F.setDoc(F.doc(db, "sessions", user.uid), { sid: deviceId, ts: Date.now() }).catch(() => {});
+    watchers.push(F.onSnapshot(F.doc(db, "sessions", user.uid), s => {
+      if (s.exists() && s.data().sid !== deviceId) {
+        sessionStorage.setItem("cl-notice", "You were logged out because your account was opened on another device.");
+        A.signOut(auth);
+      }
+    }));
+    // keep watching the student's own record: if the teacher un-approves, lock at once
+    watchers.push(F.onSnapshot(F.doc(db, "students", user.uid), s => {
+      if (s.exists() && s.data().approved !== true) { sessionStorage.setItem("cl-notice", BLOCKED); A.signOut(auth); }
+    }));
+    document.dispatchEvent(new CustomEvent("cl-progress-remote", { detail: student.progress || {} }));
+    progressHandler = e => { F.updateDoc(F.doc(db, "students", user.uid), { progress: e.detail }).catch(() => {}); };
+    document.addEventListener("cl-progress", progressHandler);
+  });
+
+  const friendly = (e) => {
+    const c = (e && e.code) || "";
+    if (c === "auth/email-already-in-use") return "This e-mail is already registered. Use Login, or Forgot password.";
+    if (c === "auth/weak-password") return "Choose a stronger password (at least 8 characters).";
+    if (c === "auth/invalid-email") return "That e-mail address does not look right.";
+    if (c === "auth/network-request-failed") return "No internet connection. Please try again.";
+    if (c === "auth/too-many-requests") return "Too many attempts. Wait a few minutes and try again.";
+    return "Something went wrong. Please try again.";
+  };
+
+  window.CLCloud = {
+    configured: true,
+    BLOCKED,
+    onAuth(cb) { authCbs.push(cb); cb(status); },
+    onFlags(cb) { flagCbs.push(cb); cb(lastFlags); },
+    async login(email, password) {
+      try { await A.signInWithEmailAndPassword(auth, email, password); }
+      catch (e) {
+        if (["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password", "auth/invalid-login-credentials"].includes(e.code))
+          throw new Error("Incorrect e-mail or password. " + BLOCKED);
+        throw new Error(friendly(e));
+      }
+    },
+    async register(d, password) {
+      registering = true;
+      try {
+        let cred;
+        try { cred = await A.createUserWithEmailAndPassword(auth, d.email, password); }
+        catch (e) {
+          if (e.code !== "auth/email-already-in-use") throw e;
+          cred = await A.signInWithEmailAndPassword(auth, d.email, password);       // half-finished earlier attempt
+          const ex = await F.getDoc(F.doc(db, "students", cred.user.uid));
+          if (ex.exists()) throw e;
+        }
+        await F.setDoc(F.doc(db, "students", cred.user.uid), {
+          name: d.name, email: d.email.toLowerCase(), roll: d.roll, programme: d.programme,
+          approved: false, hits: 0, createdAt: Date.now()
+        });
+      } catch (e) { throw new Error(friendly(e)); }
+      finally { registering = false; try { await A.signOut(auth); } catch (e) {} }
+    },
+    logout() { return A.signOut(auth); },
+    async resetPassword(email) { try { await A.sendPasswordResetEmail(auth, email); } catch (e) { throw new Error(friendly(e)); } },
+    // ---- content (served by Firestore rules only to approved students and the teacher)
+    async getContent(view) {
+      const s = await F.getDoc(F.doc(db, "content", view));
+      if (!s.exists()) throw new Error("not published");
+      return s.data().html;
+    },
+    // ---- teacher only
+    setFlags(map) { audit("chapter switches changed"); return F.setDoc(F.doc(db, "config", "chapters"), { enabled: map, updated: Date.now() }); },
+    async putContent(view, html) {
+      await F.setDoc(F.doc(db, "content", view), { html, updated: Date.now() });
+      audit("published", view);
+      await F.setDoc(F.doc(db, "config", "published"), { [view]: Date.now() }, { merge: true });
+    },
+    onPublished(cb) { return F.onSnapshot(F.doc(db, "config", "published"), s => cb(s.exists() ? s.data() : {}), () => {}); },
+    onStudents(cb) {
+      return F.onSnapshot(F.collection(db, "students"), q => cb(q.docs.map(d => Object.assign({ uid: d.id }, d.data()))), e => console.warn("students:", e.message));
+    },
+    async deleteStudent(uid) {
+      audit("deleted student record", uid);
+      await F.deleteDoc(F.doc(db, "students", uid));
+      try { await F.deleteDoc(F.doc(db, "sessions", uid)); } catch (e) {}
+      try { await F.deleteDoc(F.doc(db, "presence", uid)); } catch (e) {}
+    },
+    setApproved(uid, v) { audit(v ? "approved" : "un-approved", uid); return F.updateDoc(F.doc(db, "students", uid), { approved: !!v, approvedAt: Date.now() }); },
+    onPresence(cb) {
+      return F.onSnapshot(F.collection(db, "presence"), q => cb(q.docs.map(d => Object.assign({ uid: d.id }, d.data()))), e => console.warn("presence:", e.message));
+    },
+    onAudit(cb) {
+      return F.onSnapshot(F.query(F.collection(db, "audit"), F.orderBy("ts", "desc"), F.limit(60)), q => cb(q.docs.map(d => d.data())), e => console.warn("audit:", e.message));
+    },
+    onStats(cb) { return F.onSnapshot(F.doc(db, "stats", "hits"), s => cb(s.exists() ? s.data() : { total: 0 }), () => {}); }
+  };
+  document.dispatchEvent(new CustomEvent("cl-cloud-ready"));
+}

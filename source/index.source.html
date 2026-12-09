@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KK Learning App - Cyber Law</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c4f55">
+<meta name="description" content="KK Learning App - Cyber Law: study notes, stories, practice and exam help">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KK Learning App - Cyber Law">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: teal header band, one centred reading column of cards, fixed bottom tab bar (same shell as Research Analytics) */
+:root{
+  --bg:#eef3f3; --surface:#ffffff; --surface-2:#e4efee; --line:#d3e1e0;
+  --ink:#16302f; --muted:#5b7372; --accent:#0d6a70; --accent-ink:#ffffff;
+  --head-a:#0f6a6f; --head-b:#0a3f47; --chip:#ffffff26;
+  --warn:#a35d00; --warn-bg:#fff4e2; --ok:#1f7a4a;
+  --font-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --font-body:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --radius:12px; --col:720px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1617; --surface:#132324; --surface-2:#1a3133; --line:#244042;
+  --ink:#dceceb; --muted:#93b0ae; --accent:#5cc4c4; --accent-ink:#06292b;
+  --head-a:#0d4e53; --head-b:#072a30; --chip:#ffffff1f;
+  --warn:#ffb85c; --warn-bg:#3a2a12; --ok:#6ad49a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1617; --surface:#132324; --surface-2:#1a3133; --line:#244042;
+  --ink:#dceceb; --muted:#93b0ae; --accent:#5cc4c4; --accent-ink:#06292b;
+  --head-a:#0d4e53; --head-b:#072a30; --chip:#ffffff1f;
+  --warn:#ffb85c; --warn-bg:#3a2a12; --ok:#6ad49a; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* Header */
+.hero{background:linear-gradient(120deg,var(--head-a),var(--head-b));color:#fff;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.wrap{max-width:var(--col);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.eyebrow{font-size:12.5px;opacity:.85;letter-spacing:.02em;margin:0;min-width:0}
+.hero h1{font-size:clamp(28px,6vw,36px);font-weight:700;margin-top:10px;letter-spacing:-.01em}
+.sub{font-size:14px;opacity:.9;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border:1px solid #ffffff33;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.theme-btn{flex:none;background:var(--chip);color:#fff;border:1px solid #ffffff40;border-radius:999px;
+  font:600 12px var(--font-body);padding:7px 12px;cursor:pointer;line-height:1.2}
+
+main{padding-block:16px}
+.view{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.card h2{font-size:17px;color:var(--accent);font-weight:600;margin-bottom:10px}
+.card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.small{font-size:13.5px;color:var(--muted)}
+
+/* Stat tiles */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 6px;text-align:center;min-width:0}
+.stat b{display:block;font-family:var(--font-display);font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted);line-height:1.3;display:block;margin-top:2px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(3,1fr)}}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:var(--surface-2);font-weight:700;font-size:13.5px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{font-family:var(--font-mono);font-size:13px}
+
+.note{background:var(--warn-bg);color:var(--ink);border-left:3px solid var(--warn);border-radius:6px;padding:10px 12px;font-size:13.5px}
+.note b{color:var(--warn)}
+ul.clean{margin:0;padding-left:20px}
+ul.clean li{margin:3px 0}
+
+/* Progress */
+.bar{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:6px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s ease}
+.prog-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* Index */
+.unit-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.unit-head h2{margin:0}
+.pill{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--surface-2);color:var(--accent);white-space:nowrap}
+.pill.sl{background:var(--warn-bg);color:var(--warn)}
+.topic{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.topic:first-of-type{border-top:0}
+.topic input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+.topic label{cursor:pointer;min-width:0}
+.topic .t{font-weight:700;display:block}
+.topic .d{font-size:13.5px;color:var(--muted);display:block;margin-top:2px}
+.topic.done .t{color:var(--ok)}
+
+
+/* content protection (students only) */
+body.protected main,body.protected nav.tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.protected input,body.protected textarea{-webkit-user-select:text;user-select:text}
+body.protected img{-webkit-user-drag:none}
+.wm{display:none}
+@media print{body.protected .wm{display:flex!important;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;font-size:18pt;line-height:1.4;color:rgba(0,0,0,.08);transform:rotate(-30deg);pointer-events:none;z-index:9999}}
+/* student gate and admin panel */
+body.locked main,body.locked nav.tabs{display:none!important}
+body:not(.locked) #gate{display:none}
+.gate-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.gate-tabs button,.fchip{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.gate-tabs button.on,.fchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;text-align:left;padding:0}
+.who{font-size:12px;color:#fff;opacity:.9;margin-right:8px;align-self:center}
+.hero-top{align-items:center}
+.ch-msg{padding:6px 0}
+.ch-msg .card{margin:0}
+.admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.admin-row .t{flex:1;min-width:0}
+.admin-row .t small{display:block;color:var(--muted)}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+.sw input{width:20px;height:20px;accent-color:var(--accent)}
+.admin-form{display:grid;gap:8px;max-width:360px}
+.admin-form input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.admin-err{color:var(--warn);font-weight:600;min-height:1.2em}
+.admin-ok{color:var(--ok);font-weight:600}
+
+.status{font-size:12px;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:2px 9px;white-space:nowrap;margin-top:2px}
+.unit-meta{font-size:13px;color:var(--muted);margin:0 0 4px}
+
+/* Bottom tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+nav.tabs .row{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;min-height:56px}
+nav.tabs a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current="page"]{color:var(--accent)}
+nav.tabs a[aria-current="page"] svg{stroke-width:2.3}
+
+.unit-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+a.pill{text-decoration:none}
+a.pill:hover,a.status:hover{background:var(--accent);color:var(--accent-ink)}
+a.status{color:var(--accent);border-color:var(--accent);text-decoration:none;font-weight:600}
+
+/* ---------- Chapter pages ---------- */
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);
+  color:var(--accent);border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:600;font-size:15px}
+.page{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 12px;min-width:0}
+.page > h2{font-size:21px;color:var(--accent);font-weight:700;padding-bottom:8px;border-bottom:2px solid var(--accent);margin-bottom:12px}
+.page h3{font-size:16.5px;color:var(--accent);font-weight:600;margin:20px 0 8px}
+.page p{margin:0 0 10px}
+.page ul,.page ol{margin:0 0 10px;padding-left:22px}
+.page li{margin:4px 0}
+.meta-line{font-size:13.5px;color:var(--muted);margin-bottom:12px!important}
+.lo{background:var(--head-b);color:#fff;border-radius:10px;padding:14px 16px}
+.lo b{color:#fff}
+.lo ul{margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.box h4{font-family:var(--font-display);color:var(--accent);margin:0 0 4px;font-size:15.5px;font-weight:600}
+.box p{margin:0;font-size:15px}
+@media (max-width:620px){.grid2,.grid3{grid-template-columns:1fr}}
+.def{background:var(--surface-2);border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px;margin:0 0 10px}
+.callout{background:var(--surface-2);border-left:4px solid var(--warn);border-radius:6px;padding:12px 14px;margin:12px 0}
+.story{background:var(--warn-bg);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+sup a{text-decoration:none;font-size:11px;font-weight:700}
+.page-foot{border-top:1px solid var(--line);margin-top:16px;padding-top:6px;text-align:right;font-size:12.5px;color:var(--muted)}
+.refs{font-size:13.5px}
+.refs li{margin:5px 0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:4px;padding:1px 6px;background:var(--surface-2);color:var(--accent)}
+
+/* Mind map: every box blank until tapped */
+.mm{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:34px 16px;padding:8px 0;margin:6px 0 0}
+.mm svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.mm svg.links line{stroke:var(--accent);stroke-width:1.6;opacity:.7}
+.mm-node{position:relative;z-index:1;min-height:58px;border:2px dashed var(--accent);background:var(--surface);color:var(--ink);border-radius:10px;
+  padding:8px 10px;font:600 14px/1.35 var(--font-body);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+.mm-node .hint{font-style:italic;font-weight:400;color:var(--muted);font-size:13px}
+.mm-node.center{border-radius:50%/42%;background:var(--surface-2);min-height:84px;font-family:var(--font-display);font-size:15px}
+.mm-node.center .hint{font-size:24px;font-style:normal;color:var(--accent)}
+.mm-node.on{border-style:solid;background:var(--surface-2)}
+.mm-node.center.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mm-node .txt{display:none}
+.mm-node.on .txt{display:block;animation:pop .25s ease}
+.mm-node.on .hint{display:none}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.mm-ctrl{text-align:center;margin:10px 0 4px}
+.mm-ctrl p{font-size:13px;color:var(--muted);margin:0 0 6px}
+.btn{font:600 14px var(--font-body);border:1.5px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 16px;cursor:pointer;margin:2px}
+.btn:hover{background:var(--surface-2)}
+.btn.solid{background:var(--accent);color:var(--accent-ink);font-size:16px;padding:11px 24px}
+@media (max-width:560px){
+  .mm{grid-template-columns:1fr 1fr;gap:10px}
+  .mm svg.links{display:none}
+  .mm-node{grid-row:auto!important;grid-column:auto!important}
+  .mm-node.center{grid-column:1 / -1!important;order:-1}
+}
+
+/* Bar chart */
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end;height:210px;padding:8px 4px 0;border-bottom:1.5px solid var(--muted)}
+.bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bar-col .v{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:4px;white-space:nowrap}
+.bar-col i{display:block;width:70%;max-width:70px;background:var(--accent);border-radius:6px 6px 0 0}
+.bar-col.hl i{background:var(--warn)}
+.bar-x{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center;font-size:13px;color:var(--muted);padding-top:4px}
+
+/* Flow diagram */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:8px 0 12px}
+.flow .step{flex:1 1 150px;border:1.5px solid var(--accent);border-radius:10px;padding:10px 12px;background:var(--surface);min-width:0}
+.flow .step b{display:block;color:var(--accent);font-family:var(--font-display);font-size:14.5px}
+.flow .step span{font-size:13.5px;color:var(--muted)}
+.flow .arrow{align-self:center;color:var(--accent);font-size:22px;font-weight:700}
+@media (max-width:620px){.flow{flex-direction:column}.flow .arrow{transform:rotate(90deg);align-self:center}}
+
+/* Sorter activity */
+.sorter{border:1px solid var(--line);border-radius:10px;padding:14px}
+.sorter .case{font-weight:600;font-size:16px;min-height:48px;margin:6px 0 10px}
+.sorter .opts{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .fb{min-height:24px;font-size:14.5px;margin-top:10px}
+.sorter .fb.ok{color:var(--ok)} .sorter .fb.no{color:var(--warn)}
+.sorter .score{font-size:13px;color:var(--muted)}
+.qa .ans{display:none;color:var(--muted);font-size:14.5px;margin-top:4px}
+.qa.show .ans{display:block}
+.print-only{display:none}
+.print-note{font-size:13px;color:var(--muted);text-align:center;margin:6px auto 4px;max-width:520px}
+
+@media (min-width:1000px){body{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* ---------- Chapter 1.1 extras ---------- */
+.tip{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.tip-pop{position:fixed;z-index:60;display:none;max-width:270px;background:var(--head-b);color:#fff;font-size:13.5px;line-height:1.4;font-weight:400;padding:8px 11px;border-radius:8px;box-shadow:0 4px 16px #0004;pointer-events:none}
+.timeline{border-left:3px solid var(--accent);margin:8px 0 10px 8px;padding-left:16px;display:flex;flex-direction:column;gap:10px}
+.tl{position:relative;display:grid;grid-template-columns:110px 1fr;gap:10px;break-inside:avoid}
+.tl::before{content:"";position:absolute;left:-24px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.tl b{font-family:var(--font-display);color:var(--accent);font-size:14.5px}
+.tl span{min-width:0}
+@media (max-width:560px){.tl{grid-template-columns:1fr;gap:2px}}
+.cia{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.cia-item{border:1.5px solid var(--accent);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0;break-inside:avoid}
+.cia-item b{font-family:var(--font-display);color:var(--accent);font-size:16px}
+.cia-item em{font-size:13.5px;color:var(--muted)}
+@media (max-width:620px){.cia{grid-template-columns:1fr}}
+ol.steps{counter-reset:s;list-style:none;padding-left:0}
+ol.steps li{counter-increment:s;position:relative;padding-left:38px;margin:9px 0;min-height:28px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+table.casefile td:first-child{font-weight:700;color:var(--accent);width:44px}
+
+/* Story */
+.story-box{border:2px dashed var(--accent);border-radius:12px;padding:14px;margin:10px 0;background:var(--surface)}
+.story-top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.story-steps{display:flex;gap:6px}
+.story-steps i{width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:var(--accent)}
+.story-steps i.cur{background:var(--accent);color:var(--accent-ink)}
+.story-steps i.done{background:var(--surface-2)}
+.story-meter{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.meter{width:120px;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;width:100%;background:var(--ok);transition:width .4s ease,background .4s}
+#storyTitle{font-family:var(--font-display);color:var(--accent);margin:2px 0 6px;font-size:18px}
+#storyText p{margin:0 0 8px}
+.phone{background:var(--surface-2);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px;border:1px solid var(--line)}
+.phone small{display:block;color:var(--muted);margin-bottom:3px}
+.story-choices{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+/* Challenge Zone */
+.zone{border:2px dashed var(--accent);border-radius:12px;padding:12px;margin:8px 0}
+.ztop{background:var(--head-b);color:#fff;border-radius:8px;padding:9px 12px;font-weight:600;margin-bottom:8px}
+.zbtn{font:inherit;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;width:100%;margin:4px 0}
+.zbtn:hover:not(:disabled){border-color:var(--accent);background:var(--surface-2)}
+.zbtn:disabled{cursor:default}
+.zbtn.ok{border-color:var(--ok);background:var(--surface-2);box-shadow:inset 4px 0 0 var(--ok)}
+.zbtn.no{border-color:var(--warn);background:var(--warn-bg);box-shadow:inset 4px 0 0 var(--warn)}
+.zbtn.sel{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.zbtn.zreset{width:auto;margin-top:10px}
+.zpos{display:inline-block;min-width:1.6em;text-align:center}
+.zgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--surface)}
+.zrow{display:flex;gap:8px}.zrow .zbtn{text-align:center}
+.zfix{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--surface-2);border-left:4px solid var(--accent)}
+.zmsg{margin:8px 0;font-weight:600}.zmsg.zdone{color:var(--ok)}
+@media(max-width:560px){.zgrid{grid-template-columns:1fr}}
+.aopt,.story-choices button{font:inherit;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;width:100%}
+.aopt:hover:not(:disabled),.story-choices button:hover:not(:disabled){border-color:var(--accent);background:var(--surface-2)}
+.aopt:disabled,.story-choices button:disabled{cursor:default}
+.aopt.ok,.story-choices button.ok{border-color:var(--ok);background:var(--surface-2);box-shadow:inset 4px 0 0 var(--ok)}
+.aopt.no,.story-choices button.no{border-color:var(--warn);background:var(--warn-bg);box-shadow:inset 4px 0 0 var(--warn)}
+.story-fb{margin:6px 0;font-size:15px}
+.story-fb.ok b{color:var(--ok)} .story-fb.no b{color:var(--warn)}
+.story-concept{background:var(--head-b);color:#fff;border-radius:10px;padding:12px 14px;margin:10px 0;animation:pop .3s ease}
+.story-concept b{display:block;font-family:var(--font-display);margin-bottom:4px}
+.story-concept ul{margin:6px 0 0;padding-left:20px}
+.story-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* Case lab */
+.lab{border:2px dashed var(--accent);border-radius:12px;padding:12px 14px;margin:8px 0}
+.lab select{font:inherit;max-width:100%;width:100%;margin:6px 0 8px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.lab-out{background:var(--head-b);color:#fff;border-radius:8px;padding:10px 12px;font-size:15px;line-height:1.6}
+.lab-out div{margin:2px 0}.lab-out b{color:#fff}
+
+/* Arena */
+.arena{border:2px dashed var(--accent);border-radius:12px;padding:12px;margin:8px 0}
+.arena-top{background:var(--head-b);color:#fff;border-radius:8px;padding:9px 12px;font-weight:600;margin-bottom:8px}
+.arena-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.arena-tabs .btn.on{background:var(--accent);color:var(--accent-ink)}
+.aq{margin:12px 0}
+.aq .q{font-weight:700;margin-bottom:6px}
+.aq .q small{font-weight:400;color:var(--muted)}
+.aq .aopt{margin:4px 0}
+.aq .ex{font-size:14.5px;color:var(--muted);margin-top:4px;display:none}
+.aq.done .ex{display:block}
+
+/* Exam corner */
+.exam{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.exam-q{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.exam-q span{min-width:0}
+.exam-q em{flex:none;font-style:normal;background:var(--warn);color:#fff;border-radius:99px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
+[data-theme="dark"] .exam-q em{color:#1b1200}
+.exam p{margin:0 0 8px;font-size:15.5px}
+.qa{cursor:pointer}
+.qa.answers{border:1px dashed var(--accent);border-radius:8px;padding:10px 12px;margin:10px 0}
+.qa:not(.answers){border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:6px 0;list-style:none}
+@media print{
+  table.rev td,table.rev th{font-size:8.6pt!important;padding:3pt 5pt!important;line-height:1.3}
+  .tip{border-bottom:0}.tip-pop{display:none!important}
+  .exam{break-inside:auto;page-break-inside:auto}
+  .exam-q{break-after:avoid}
+  .exam-q em{background:#fff;color:#000;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cia-item,.tl,.box,.timeline{break-inside:avoid}
+  .story-concept,.lab-out,.arena-top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .qa:not(.answers){border:0;padding:2pt 0}
+}
+
+/* ---------- A4 print ---------- */
+@page{size:A4 portrait;margin:13mm 13mm 16mm;@bottom-left{content:"KK Learning App - Cyber Law";font:9pt sans-serif;color:#555}@bottom-center{content:"For registered students only. Not to be copied or shared.";font:8pt sans-serif;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt sans-serif;color:#555}}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#e8f1f1;--line:#c9d8d7;--ink:#111;--muted:#444;--accent:#0b5e63;--accent-ink:#fff;--head-b:#0a3f47;--warn:#8a4b00;--warn-bg:#fdf1de;color-scheme:light}
+  html,body{background:#fff!important;font-size:10.5pt;line-height:1.45;padding:0!important}
+  :root{padding:0!important}
+  .hero,nav.tabs,.back,.no-print,.mm-ctrl,.sorter .opts,.sorter .fb,.sorter .score,.sorter .case,.print-note{display:none!important}
+  main{padding:0!important}
+  .wrap{max-width:none;padding:0!important}
+  .print-only{display:block!important}
+  .page{border:0;border-radius:0;padding:0;break-before:page;page-break-before:always}
+  .page:first-of-type{break-before:auto;page-break-before:auto}
+  .page > h2{font-size:17pt}
+  .page h3{font-size:12.5pt;break-after:avoid}
+  table,.box,.def,.callout,.story,.flow,.mm,.bars,.lo,figure{break-inside:avoid;page-break-inside:avoid}
+  .mm-node .txt{display:block!important}
+  .mm-node .hint{display:none!important}
+  .mm-node{border-style:solid}
+  .qa .ans{display:block!important}
+  .lo,.mm-node.center.on,.bar-col i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{color:inherit;text-decoration:none}
+  .page-foot{display:none!important}
+  .page h3{margin:12pt 0 5pt}
+  th,td{padding:4pt 6pt}
+  .mm{gap:18px 12px}
+}
+</style>
+
+</head>
+<body class="locked">
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <p class="eyebrow">KK Learning App - Cyber Law</p>
+      <span class="who" id="whoami" hidden></span><button class="theme-btn" id="logoutBtn" type="button" hidden>Log out</button>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Change theme">Theme:<br><span id="themeLabel">auto</span></button>
+    </div>
+    <h1>Cyber Laws</h1>
+    <p class="sub">Semester IV · Multidisciplinary / General Elective · Paper code <span class="code">BIT208B</span> · NEP</p>
+    <div class="chips"><span class="chip">3 Credits</span><span class="chip">100 Marks</span><span class="chip">45 Lectures</span><span class="chip">IT Act 2000 · Consumer Law</span></div>
+  </div>
+</header>
+
+<div class="wm" id="wm" aria-hidden="true"></div>
+<section class="wrap" id="gate" aria-label="Student login"><div class="card gate-in"></div></section>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view" id="view-home" aria-label="Home">
+  <div class="stats">
+    <div class="stat"><b>3</b><span>Credits</span></div>
+    <div class="stat"><b>3</b><span>Lectures / week</span></div>
+    <div class="stat"><b>40</b><span>Internal marks</span></div>
+    <div class="stat"><b>60</b><span>External (SEE) marks</span></div>
+    <div class="stat"><b>100</b><span>Total marks</span></div>
+    <div class="stat"><b>45</b><span>Total lectures</span></div>
+  </div>
+
+  <div class="card">
+    <h2>About the subject</h2>
+    <p>Cyber Laws explains how the law deals with crime, commerce and consumers on the internet. You will study what counts as a cybercrime, how the <b>Information Technology Act, 2000</b> punishes it, how digital evidence, intellectual property and e-banking are regulated, and how an online shopper in India is protected under consumer law.</p>
+    <p>It is a common multidisciplinary subject. This app is prepared for <b>BAMMC – Semester IV</b>; the same paper is taught to B.Sc. IT Semester IV as <span class="code">BIT208B</span>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Course details</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Course / Paper code</td><td>Cyber Laws · <span class="code">BIT208B</span> (ME4)</td></tr>
+        <tr><td>Category</td><td>Multidisciplinary / General Elective (NEP)</td></tr>
+        <tr><td>Semester</td><td>IV (Second Year)</td></tr>
+        <tr><td>Credits</td><td>3 (1 credit ≈ 15 learning hours)</td></tr>
+        <tr><td>Periods per week</td><td>L = 3 · T = 0 · P = 0</td></tr>
+        <tr><td>Units</td><td>3</td></tr>
+        <tr><td>Lectures</td><td>Unit I: 15 · Unit II: 15 · Unit III: 15 = 45</td></tr>
+        <tr><td>Self learning</td><td>20% of topics (4 topics listed)</td></tr>
+        <tr><td>Internal (continuous)</td><td>40 marks (40%)</td></tr>
+        <tr><td>External (Semester End Exam)</td><td>60 marks (60%) · 2 hours</td></tr>
+        <tr><td>Total</td><td>100 marks</td></tr>
+        <tr><td>Practical</td><td>None, theory paper only</td></tr>
+        <tr><td>Syllabus document</td><td>Revised S.Y. B.Sc. (IT) syllabus, w.e.f. 2025-26</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>Evaluation pattern</h2>
+    <p><b>A) Internal assessment, 40 marks (40%).</b> Continuous evaluation through:</p>
+    <ul class="clean">
+      <li>Self-learning evaluation: <b>15 marks</b></li>
+      <li>Active participation in class</li>
+      <li>Overall performance and attendance record</li>
+      <li>Project or assignment: case study, video, blog, presentation, field-visit report, open-book test or similar</li>
+    </ul>
+    <p style="margin-top:12px"><b>B) Semester End Examination, 60 marks (60%), 2 hours:</b></p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Q.</th><th>Covers</th><th class="num">Marks</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>All units</td><td class="num">15</td></tr>
+        <tr><td>2</td><td>Unit I</td><td class="num">15</td></tr>
+        <tr><td>3</td><td>Unit II</td><td class="num">15</td></tr>
+        <tr><td>4</td><td>Unit III</td><td class="num">15</td></tr>
+        <tr><th colspan="2">Total</th><th class="num">60</th></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:12px"><b>Check with your college.</b> The syllabus gives the 40 / 60 split but lists only the 15-mark self-learning part of the internal 40, and its summary tables show 60 as the paper's total. BAMMC may use its own internal scheme, so confirm the final split with your college circular.</p>
+  </div>
+
+  <div class="card">
+    <h2>Revision sheets</h2>
+    <p>One A4 page for the whole subject, one for each unit and one for the self-learning topics, with rapid-recall questions.</p>
+    <p style="margin-top:10px"><a class="btn solid" href="#revision">Open revision sheets ›</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Your progress</h2>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="homeBar" aria-valuenow="0"><i></i></div>
+    <div class="prog-row small"><span id="homeProg">0 of 24 topics studied (0%)</span><a href="#index">Go to index ›</a></div>
+  </div>
+  <p class="small" style="text-align:center;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a> · <a href="terms.html" target="_blank" rel="noopener">Terms of use and copyright</a></p>
+  <p class="small" style="text-align:center">© Course notes of KK Learning App - Cyber Law. Provided to registered students for personal study only. Copying, sharing or publishing is not allowed.</p>
+  <p class="small" id="openNote" hidden style="text-align:center;margin-top:14px">Student login is not connected yet, so this copy is open to everyone (README, Part E).</p>
+  <p class="small" style="text-align:center;margin-top:14px" id="adminLink" hidden><a href="#admin">Admin panel</a></p>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="view-admin" aria-label="Admin panel" hidden>
+  <div class="card"><h2>Admin panel</h2><div id="adminBody"></div></div>
+</section>
+
+<!-- INDEX -->
+<section class="view" id="view-index" aria-label="Index" hidden>
+  <div class="card">
+    <h2>Index: Topics</h2>
+    <p class="small">Tick a box to mark a topic as studied. Every line of the syllabus is covered below, grouped into chapters. Every topic has full notes, a story, practice questions and an exam corner. For quick revision open the <a href="#revision">revision sheets</a>.</p>
+  </div>
+  <div id="unitList" class="view"></div>
+</section>
+
+<!-- UNIT I : INTRODUCTION -->
+<section class="view" id="view-unit1" aria-label="Unit I introduction" hidden></section>
+
+<!-- CHAPTER 1.1 : INTRODUCTION TO CYBERCRIME -->
+<section class="view" id="view-ch11" aria-label="Chapter 1.1 Introduction to Cybercrime" hidden></section>
+
+<!-- CHAPTER 1.2 : CYBERCRIME, THE INDIAN ITA 2000 AND THE GLOBAL VIEW -->
+<section class="view" id="view-ch12" aria-label="Chapter 1.2 Cybercrime, the IT Act 2000 and the global view" hidden></section>
+
+<!-- CHAPTER 1.3 : CYBER CRIME AND THE IT ACT, 2000 -->
+<section class="view" id="view-ch13" aria-label="Chapter 1.3 Cyber Crime and the IT Act 2000" hidden></section>
+
+<!-- CHAPTER 1.4 : DEFAMATION, HARASSMENT AND OTHER OFFENCES -->
+<section class="view" id="view-ch14" aria-label="Chapter 1.4 Defamation, Harassment and Other Offences" hidden></section>
+
+<!-- CHAPTER 1.5 : PENALTIES, ADJUDICATION AND APPEALS -->
+<section class="view" id="view-ch15" aria-label="Chapter 1.5 Penalties, Adjudication and Appeals" hidden></section>
+
+<!-- CHAPTER 1.6 : JURISDICTION AND CRIMINAL JUSTICE -->
+<section class="view" id="view-ch16" aria-label="Chapter 1.6 Jurisdiction and Criminal Justice" hidden></section>
+
+<!-- CHAPTER 2.1 : THE SECURITY ASPECT OF CYBER LAW -->
+<section class="view" id="view-ch21" aria-label="Chapter 2.1 The Security Aspect of Cyber Law" hidden></section>
+
+<!-- CHAPTER 2.2 : THE INTELLECTUAL PROPERTY ASPECT IN CYBER LAW -->
+<section class="view" id="view-ch22" aria-label="Chapter 2.2 The Intellectual Property Aspect in Cyber Law" hidden></section>
+
+<!-- CHAPTER 2.3 : THE EVIDENCE ASPECT IN CYBER LAW -->
+<section class="view" id="view-ch23" aria-label="Chapter 2.3 The Evidence Aspect in Cyber Law" hidden></section>
+
+<!-- CHAPTER 2.4 : THE CRIMINAL ASPECT IN CYBER LAW -->
+<section class="view" id="view-ch24" aria-label="Chapter 2.4 The Criminal Aspect in Cyber Law" hidden></section>
+
+<!-- CHAPTER 2.5 : GLOBAL TRENDS IN CYBER LAW -->
+<section class="view" id="view-ch25" aria-label="Chapter 2.5 Global Trends in Cyber Law" hidden></section>
+
+<!-- CHAPTER 2.6 : LEGAL FRAMEWORK FOR ELECTRONIC DATA INTERCHANGE -->
+<section class="view" id="view-ch26" aria-label="Chapter 2.6 Legal Framework for Electronic Data Interchange" hidden></section>
+
+<!-- CHAPTER 2.7 : LAW RELATING TO ELECTRONIC BANKING -->
+<section class="view" id="view-ch27" aria-label="Chapter 2.7 Law Relating to Electronic Banking" hidden></section>
+
+<!-- CHAPTER 2.8 : THE NEED FOR AN INDIAN CYBER LAW -->
+<section class="view" id="view-ch28" aria-label="Chapter 2.8 The Need for an Indian Cyber Law" hidden></section>
+
+<!-- UNIT II : OVERVIEW AND CONSOLIDATED REVISION -->
+<section class="view" id="view-unit2" aria-label="Unit II overview and revision sheet" hidden></section>
+
+<!-- CHAPTER 3.1 : CYBER CONSUMERS AND THE CONSUMER PROTECTION ACT -->
+<section class="view" id="view-ch31" aria-label="Chapter 3.1 Cyber Consumers and the Consumer Protection Act" hidden></section>
+
+<!-- CHAPTER 3.2 : CONSUMER COMPLAINTS, DEFECTS AND DEFICIENCY -->
+<section class="view" id="view-ch32" aria-label="Chapter 3.2 Consumer Complaints, Defects and Deficiency" hidden></section>
+
+<!-- CHAPTER 3.3 : RESTRICTIVE AND UNFAIR TRADE PRACTICES -->
+<section class="view" id="view-ch33" aria-label="Chapter 3.3 Restrictive and Unfair Trade Practices" hidden></section>
+
+<!-- CHAPTER 3.4 : RELIEFS, CONSUMER FORA AND BEWARE CONSUMERS -->
+<section class="view" id="view-ch34" aria-label="Chapter 3.4 Reliefs, Consumer Fora and Beware Consumers" hidden></section>
+
+<!-- CHAPTER 3.5 : CROSS-BORDER SELLERS AND INDIAN CONSUMERS -->
+<section class="view" id="view-ch35" aria-label="Chapter 3.5 Cross-border Sellers and Indian Consumers" hidden></section>
+
+<!-- UNIT III : OVERVIEW AND CONSOLIDATED REVISION -->
+<section class="view" id="view-unit3" aria-label="Unit III overview and revision sheet" hidden></section>
+
+<!-- CHAPTER 3.6 : AMENDMENTS IN THE INDIAN IT ACT, 2000 -->
+<section class="view" id="view-ch36" aria-label="Chapter 3.6 Amendments in the Indian IT Act, 2000" hidden></section>
+
+<!-- SELF-LEARNING 1 : POWER OF ARREST WITHOUT WARRANT UNDER THE IT ACT, 2000 -->
+<section class="view" id="view-ch91" aria-label="Self-learning 1 Power of Arrest Without Warrant under the IT Act, 2000" hidden></section>
+
+<!-- SELF-LEARNING 2 : JURISDICTION IN THE CYBER WORLD -->
+<section class="view" id="view-ch92" aria-label="Self-learning 2 Jurisdiction in the Cyber World" hidden></section>
+
+<!-- SELF-LEARNING 3 : E-COMMERCE TAXATION -->
+<section class="view" id="view-ch93" aria-label="Self-learning 3 E-Commerce Taxation: Real Problems in the Virtual World" hidden></section>
+
+<!-- SELF-LEARNING 4 : PROTECTION OF CYBER CONSUMERS IN INDIA -->
+<section class="view" id="view-ch94" aria-label="Self-learning 4 Protection of Cyber Consumers in India" hidden></section>
+
+<!-- REVISION -->
+<section class="view" id="view-revision" aria-label="Revision sheets for the whole subject and each unit" hidden></section>
+
+<!-- SELF-LEARN -->
+<section class="view" id="view-self" aria-label="Self-learn" hidden>
+  <div class="card">
+    <h2>Self-learning topics</h2>
+    <p class="small">These topics (20% of the syllabus) are learned on your own using online and library resources. They carry <b>15 internal marks</b>.</p>
+  </div>
+  <div class="card" id="selfList"></div>
+  <div class="card">
+    <h2>How self-learning is evaluated</h2>
+    <ul class="clean">
+      <li>Seminar or presentation (PPT or poster) followed by Q&amp;A</li>
+      <li>Objective questions, quiz, or framing MCQs</li>
+      <li>Debate or group discussion</li>
+      <li>YouTube video (marked on quality and viewership)</li>
+      <li>Viva voce, or another method notified by the college at least 7 days in advance</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Online resources</h2>
+    <ul class="clean">
+      <li><a href="https://onlinecourses.nptel.ac.in/" target="_blank" rel="noopener">NPTEL online courses</a></li>
+      <li><a href="https://www.tifrh.res.in" target="_blank" rel="noopener">TIFR Hyderabad</a> (The Information Technology Act, 2008 material)</li>
+      <li><a href="https://www.sans.org/reading-room/whitepapers/compliance/compliance-primer-professionals-33538" target="_blank" rel="noopener">SANS: A Compliance Primer for IT Professionals</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- OUTCOMES -->
+<section class="view" id="view-outcomes" aria-label="Outcomes" hidden>
+  <div class="card">
+    <h2>Course objectives</h2>
+    <ul class="clean">
+      <li>Understand, explore and build a critical understanding of cyber law.</li>
+      <li>Develop the ability to deal with frauds and deceptions (confidence tricks, scams) and other crimes committed through the internet, such as child pornography.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Course outcomes</h2>
+    <p class="small">After this course you should be able to:</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>CO</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>CO1</td><td>Discuss the social and intellectual-property issues that arise in cyberspace.</td></tr>
+        <tr><td>CO2</td><td>Explain the legal and policy steps different countries take to regulate cyberspace.</td></tr>
+        <tr><td>CO3</td><td>Describe the relationship between commerce and cyberspace.</td></tr>
+        <tr><td>CO4</td><td>Explain the IT Act and the legal framework for the right to privacy, data security and data protection.</td></tr>
+        <tr><td>CO5</td><td>Analyse case studies of real cyber crimes.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small" style="margin-top:8px">CO numbers are added in this app for easy reference; the syllabus lists the outcomes without numbers.</p>
+  </div>
+  <div class="card">
+    <h2>Online resources (NPTEL)</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>#</th><th>Resource</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><a href="https://onlinecourses.nptel.ac.in/" target="_blank" rel="noopener">NPTEL Online Courses</a><br><span class="small">onlinecourses.nptel.ac.in</span></td></tr>
+        <tr><td>2</td><td>The Information Technology Act, 2008 – TIFR<br><a href="https://www.tifrh.res.in" target="_blank" rel="noopener">www.tifrh.res.in</a></td></tr>
+        <tr><td>3</td><td>A Compliance Primer for IT Professionals – SANS<br><a href="https://www.sans.org/reading-room/whitepapers/compliance/compliance-primer-professionals-33538" target="_blank" rel="noopener">sans.org reading room (paper 33538)</a></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>Reference books</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>#</th><th>Book</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Nina Godbole, Sunit Belapure, <i>Cyber Security</i>, Wiley India, New Delhi</td></tr>
+        <tr><td>2</td><td>Norman Matloff, <i>The Art of R Programming – A Tour of Statistical Software Design</i>, No Starch Press, 2011</td></tr>
+        <tr><td>3</td><td>Vivek Sood, <i>Cyber Law Simplified</i>, TMH Education, 2001</td></tr>
+        <tr><td>4</td><td>Jeff Kosseff, <i>Cybersecurity Law</i>, Wiley, 2017</td></tr>
+        <tr><td>5</td><td>Suresh T. Vishwanathan, <i>The Indian Cyber Law</i>, Bharat Law House, New Delhi</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small" style="margin-top:8px">All books are listed as given in the syllabus, under the heading “Reference Books – Data Analytics using R”.</p>
+  </div>
+  <div class="card">
+    <h2>A note on current law</h2>
+    <p class="small">Some syllabus terms come from older laws. Chapters will teach the syllabus terms and also show the law in force today: the <b>Consumer Protection Act, 2019</b> (which replaced the 1986 Act and renamed consumer fora as Commissions), the <b>Bharatiya Nyaya Sanhita, 2023</b> (which replaced the IPC from 1 July 2024), and the <b>Digital Personal Data Protection Act, 2023</b>.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="row">
+    <a href="#home" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</a>
+    <a href="#index" data-view="index"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>Index</a>
+    <a href="#self-learn" data-view="self"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9v5c0 2 2.5 3.5 5 3.5s5-1.5 5-3.5V9"/><path d="M21 7v6"/></svg>Self-learn</a>
+    <a href="#outcomes" data-view="outcomes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Outcomes</a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  // ---------- Syllabus data (single source for Index, Self-learn and progress) ----------
+  var UNITS = [
+    { id:"u1", page:"unit-1", title:"Unit I: Introduction to Cybercrime and Criminal Justice", lectures:15, topics:[
+      {id:"1.1", t:"Introduction to Cybercrime", d:"Definition and origins of the word, cybercrime and information security, classifications of cybercrime"},
+      {id:"1.2", t:"Cybercrime, the Indian ITA 2000 and the Global View", d:"Cybercrime and the Indian IT Act 2000; a global perspective on cybercrimes"},
+      {id:"1.3", t:"Cyber Crime and the IT Act, 2000", d:"Concept of “cyber crime” under the IT Act; hacking, teenage web vandals, cyber fraud and cyber cheating, virus on the internet"},
+      {id:"1.4", t:"Defamation, Harassment and Other Offences", d:"Defamation, harassment and email abuse, cyber pornography, other IT Act offences"},
+      {id:"1.5", t:"Penalties, Adjudication and Appeals", d:"Monetary penalties, adjudication and appeals under the IT Act 2000; liability of network service providers"},
+      {id:"1.6", t:"Jurisdiction and Criminal Justice", d:"Jurisdiction and cyber crime, nature of cyber criminality, strategies to tackle cyber crime and trends, criminal justice in India and its implications"}
+    ]},
+    { id:"u2", page:"unit-2", title:"Unit II: Aspects of Cyber Law", lectures:15, topics:[
+      {id:"2.1", t:"The Security Aspect of Cyber Law", d:"Information security, digital signatures and the legal duty to protect data"},
+      {id:"2.2", t:"The Intellectual Property Aspect", d:"Copyright, trademarks and domain names in cyberspace"},
+      {id:"2.3", t:"The Evidence Aspect", d:"Electronic records as evidence and how they are proved in court"},
+      {id:"2.4", t:"The Criminal Aspect", d:"How criminal law applies to offences committed online"},
+      {id:"2.5", t:"Global Trends in Cyber Law", d:"How other countries and international bodies regulate cyberspace"},
+      {id:"2.6", t:"Legal Framework for Electronic Data Interchange", d:"EDI: meaning, working and its legal recognition"},
+      {id:"2.7", t:"Law Relating to Electronic Banking", d:"E-banking, its risks and the law that governs it"},
+      {id:"2.8", t:"The Need for an Indian Cyber Law", d:"Why India needed the IT Act and what it set out to do"}
+    ]},
+    { id:"u3", page:"unit-3", title:"Unit III: Protection of Cyber Consumers in India", lectures:15, topics:[
+      {id:"3.1", t:"Cyber Consumers and the Consumer Protection Act", d:"Are cyber consumers covered under the CPA? Meaning of goods and services"},
+      {id:"3.2", t:"Consumer Complaints, Defects and Deficiency", d:"Consumer complaint; defect in goods and deficiency in services"},
+      {id:"3.3", t:"Restrictive and Unfair Trade Practices", d:"Meaning, with instances of unfair trade practices"},
+      {id:"3.4", t:"Reliefs, Consumer Fora and “Beware Consumers”", d:"Reliefs under the CPA, consumer fora and their jurisdiction, caution for consumers"},
+      {id:"3.5", t:"Cross-border Sellers and Indian Consumers", d:"Jurisdiction and implications for cyber consumers; applicability of the CPA to foreign manufacturers, distributors, retailers and service providers selling to India"},
+      {id:"3.6", t:"Amendments in the Indian IT Act, 2000", d:"Key changes made by the IT (Amendment) Act, 2008"}
+    ]}
+  ];
+  var SELF = [
+    {id:"s1", t:"Power of Arrest Without Warrant Under the IT Act, 2000", d:"Who can arrest, where, and on what grounds"},
+    {id:"s2", t:"Jurisdiction in the Cyber World", d:"Which court can hear a case when the crime crosses borders"},
+    {id:"s3", t:"E-Commerce Taxation: Real Problems in the Virtual World", d:"Why taxing online trade is hard"},
+    {id:"s4", t:"Protection of Cyber Consumers in India", d:"Self-study overview linked to Unit III"}
+  ];
+  // Topics whose chapter is published: add the id here and the button becomes "Open notes"
+  // ---------- Chapters: each one is its own file (chapters/chNN.html), loaded when opened ----------
+  // This list is the built-in default. The live list comes from chapters.json (see README, "Chapter switches").
+  var CHAPS = {};
+  var CHAP_DEFAULT = [{"id":"1.1","view":"ch11","hash":"ch-1-1","file":"chapters/ch11.html","enabled":true},{"id":"1.2","view":"ch12","hash":"ch-1-2","file":"chapters/ch12.html","enabled":true},{"id":"1.3","view":"ch13","hash":"ch-1-3","file":"chapters/ch13.html","enabled":true},{"id":"1.4","view":"ch14","hash":"ch-1-4","file":"chapters/ch14.html","enabled":true},{"id":"1.5","view":"ch15","hash":"ch-1-5","file":"chapters/ch15.html","enabled":true},{"id":"1.6","view":"ch16","hash":"ch-1-6","file":"chapters/ch16.html","enabled":true},{"id":"2.1","view":"ch21","hash":"ch-2-1","file":"chapters/ch21.html","enabled":true},{"id":"2.2","view":"ch22","hash":"ch-2-2","file":"chapters/ch22.html","enabled":true},{"id":"2.3","view":"ch23","hash":"ch-2-3","file":"chapters/ch23.html","enabled":true},{"id":"2.4","view":"ch24","hash":"ch-2-4","file":"chapters/ch24.html","enabled":true},{"id":"2.5","view":"ch25","hash":"ch-2-5","file":"chapters/ch25.html","enabled":true},{"id":"2.6","view":"ch26","hash":"ch-2-6","file":"chapters/ch26.html","enabled":true},{"id":"2.7","view":"ch27","hash":"ch-2-7","file":"chapters/ch27.html","enabled":true},{"id":"2.8","view":"ch28","hash":"ch-2-8","file":"chapters/ch28.html","enabled":true},{"id":"3.1","view":"ch31","hash":"ch-3-1","file":"chapters/ch31.html","enabled":true},{"id":"3.2","view":"ch32","hash":"ch-3-2","file":"chapters/ch32.html","enabled":true},{"id":"3.3","view":"ch33","hash":"ch-3-3","file":"chapters/ch33.html","enabled":true},{"id":"3.4","view":"ch34","hash":"ch-3-4","file":"chapters/ch34.html","enabled":true},{"id":"3.5","view":"ch35","hash":"ch-3-5","file":"chapters/ch35.html","enabled":true},{"id":"3.6","view":"ch36","hash":"ch-3-6","file":"chapters/ch36.html","enabled":true},{"id":"s1","view":"ch91","hash":"ch-s-1","file":"chapters/ch91.html","enabled":true},{"id":"s2","view":"ch92","hash":"ch-s-2","file":"chapters/ch92.html","enabled":true},{"id":"s3","view":"ch93","hash":"ch-s-3","file":"chapters/ch93.html","enabled":true},{"id":"s4","view":"ch94","hash":"ch-s-4","file":"chapters/ch94.html","enabled":true}];
+  var FLAG_KEY = "cyberlaws-chapter-flags", MAN_KEY = "cyberlaws-chapter-manifest";
+  var flags = null, admin = false, adminEmail = "";
+  var VIEW2ID = {};
+  function setManifest(list){
+    CHAPS = {}; VIEW2ID = {};
+    list.forEach(function(c){ CHAPS[c.id] = c; VIEW2ID[c.view] = c.id; });
+  }
+  function chapOn(id){
+    var c = CHAPS[id]; if(!c) return false;
+    if(flags && Object.prototype.hasOwnProperty.call(flags, c.view)) return !!flags[c.view];
+    return c.enabled !== false;
+  }
+  function chapShown(id){ return !!CHAPS[id] && ((window.CLAuthAdmin && window.CLAuthAdmin()) || chapOn(id)); }
+  setManifest(load(MAN_KEY, null) || CHAP_DEFAULT);
+  flags = load(FLAG_KEY, null);
+
+  // ---------- Safe storage ----------
+  var KEY = "cyberlaws-sem4-progress-v1", THEME_KEY = "cyberlaws-theme";
+  function load(k, fb){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  var done = load(KEY, {});
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function topicRow(tp, num, extraPill){
+    var on = !!done[tp.id];
+    var status = chapShown(tp.id) ? '<a class="status" href="#'+esc(CHAPS[tp.id].hash)+'">Open notes ›</a>' : '<span class="status">Content soon</span>';
+    return '<div class="topic'+(on?' done':'')+'" data-id="'+esc(tp.id)+'">' +
+      '<input type="checkbox" id="cb-'+esc(tp.id)+'" '+(on?'checked':'')+' aria-label="Mark '+esc(tp.t)+' as studied">' +
+      '<label for="cb-'+esc(tp.id)+'"><span class="t">'+(num?esc(num)+' ':'')+esc(tp.t)+'</span><span class="d">'+esc(tp.d)+'</span></label>' +
+      '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">'+(extraPill||'')+status+'</div></div>';
+  }
+  function render(){
+    document.getElementById("unitList").innerHTML = UNITS.map(function(u){
+      var c = u.topics.filter(function(t){return done[t.id];}).length;
+      var title = u.page ? '<a class="unit-link" href="#'+u.page+'">'+esc(u.title)+'</a>' : esc(u.title);
+      var pill = u.page ? '<a class="pill" href="#'+u.page+'">'+u.lectures+' lectures · Open ›</a>' : '<span class="pill">'+u.lectures+' lectures</span>';
+      return '<div class="card"><div class="unit-head"><h2>'+title+'</h2>'+pill+'</div>' +
+        '<p class="unit-meta">'+c+' of '+u.topics.length+' studied</p>' +
+        u.topics.map(function(t){ return topicRow(t, t.id); }).join("") + '</div>';
+    }).join("") +
+    '<div class="card"><div class="unit-head"><h2>Self-learning topics</h2><span class="pill sl">15 marks</span></div>' +
+      SELF.map(function(t,i){ return topicRow(t, "SL"+(i+1), '<span class="pill sl">Self-learn</span>'); }).join("") + '</div>';
+    document.getElementById("selfList").innerHTML = SELF.map(function(t,i){ return topicRow(t, "SL"+(i+1)); }).join("");
+    updateProgress();
+  }
+  function allIds(){ var a=[]; UNITS.forEach(function(u){u.topics.forEach(function(t){a.push(t.id);});}); SELF.forEach(function(t){a.push(t.id);}); return a; }
+  function updateProgress(){
+    var ids = allIds(), n = ids.filter(function(id){return done[id];}).length, pct = Math.round(n*100/ids.length);
+    var bar = document.getElementById("homeBar");
+    bar.firstElementChild.style.width = pct+"%"; bar.setAttribute("aria-valuenow", pct);
+    document.getElementById("homeProg").textContent = n+" of "+ids.length+" topics studied ("+pct+"%)";
+  }
+  document.addEventListener("change", function(e){
+    var cb = e.target; if(!cb.matches || !cb.matches('.topic input')) return;
+    var id = cb.closest(".topic").getAttribute("data-id");
+    if(cb.checked) done[id] = Date.now(); else delete done[id];
+    save(KEY, done); render();
+    // Lets the optional cloud-sync module (firebase-sync.js) save progress online
+    try{ document.dispatchEvent(new CustomEvent("cl-progress", {detail: done})); }catch(err){}
+    var again = document.querySelector('#view-'+current+' #cb-'+CSS.escape(id)) || document.getElementById("cb-"+id);
+    if(again) again.focus();
+  });
+
+  // ---------- Pages: chapters (can be switched off) and always-on pages, each its own file ----------
+  var CL = window.CL = window.CL || {}; CL.chapters = CL.chapters || {}; CL.esc = esc;
+  window.CLAuthAdmin = function(){ return !!auth.isAdmin; };
+  var PAGES = {unit1:"unit1", unit2:"unit2", unit3:"unit3", revision:"revision"};
+  var CLOUD_ON = false, auth = {state:"init", notice:"", isAdmin:false, student:null};
+  function pageFile(view){ return PAGES[view] ? "chapters/"+view+".html" : (CHAPS[VIEW2ID[view]] || {}).file; }
+  function getText(view){
+    var file = pageFile(view);
+    if(window.CL_INLINE && window.CL_INLINE[file] != null) return Promise.resolve(window.CL_INLINE[file]);
+    if(CLOUD_ON) return window.CLCloud.getContent(view);
+    return fetch(file, {cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); });
+  }
+  function msgBox(html){ return '<div class="card">'+html+'</div>'; }
+  function isPage(view){ return !!VIEW2ID[view] || !!PAGES[view]; }
+  function openChapter(view){
+    var sec = document.getElementById("view-"+view), id = VIEW2ID[view]; if(!sec || !isPage(view)) return;
+    if(!sec.dataset.shell){ sec.innerHTML = '<div class="ch-body" hidden></div><div class="ch-msg"></div>'; sec.dataset.shell = "1"; }
+    var body = sec.querySelector(".ch-body"), msg = sec.querySelector(".ch-msg");
+    if(id && !chapShown(id)){
+      body.hidden = true; msg.hidden = false;
+      msg.innerHTML = msgBox('<h2>Content soon</h2><p>This chapter is not open yet. Your teacher will switch it on when the notes are ready.</p><p style="margin-top:10px"><a class="btn" href="#index">‹ Back to index</a></p>');
+      return;
+    }
+    if(sec.dataset.loaded){ body.hidden = false; msg.hidden = true; return; }
+    if(!unlocked()) return;
+    msg.hidden = false; msg.innerHTML = msgBox('<p>Loading…</p>');
+    if(sec.dataset.loading) return; sec.dataset.loading = "1";
+    getText(view).then(function(txt){
+      var doc = new DOMParser().parseFromString(txt, "text/html");
+      var codes = []; Array.prototype.forEach.call(doc.querySelectorAll("script"), function(s){ codes.push(s.textContent); s.parentNode.removeChild(s); });
+      body.innerHTML = doc.body.innerHTML;
+      codes.forEach(function(t){ var s = document.createElement("script"); s.textContent = t; document.head.appendChild(s); document.head.removeChild(s); });
+      try{ if(CL.chapters[view]) CL.chapters[view](); }catch(err){ if(window.console) console.error(err); }
+      buildMindMaps(); setTimeout(drawLinks, 30);
+      sec.dataset.loaded = "1"; delete sec.dataset.loading;
+      if(current === view){ body.hidden = false; msg.hidden = true; window.scrollTo(0,0); }
+    }).catch(function(){
+      delete sec.dataset.loading;
+      msg.innerHTML = msgBox('<h2>Could not load this page</h2><p>An internet connection is needed (notes are not stored on your device). If you are online, the teacher may not have published this chapter yet.</p><p style="margin-top:10px"><button class="btn solid" type="button" data-retry="'+esc(view)+'">Try again</button> <a class="btn" href="#index">‹ Back to index</a></p>');
+    });
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-retry]"); if(b) openChapter(b.getAttribute("data-retry"));
+  });
+  function refreshView(){ if(isPage(current)) openChapter(current); if(current === "admin") updateAdmin(true); }
+
+  // ---------- The chapter list (chapters.json) ----------
+  function loadManifest(){
+    if(window.CL_PREVIEW) return;
+    fetch("chapters.json", {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(t){
+      var j = JSON.parse(t); if(!j || !j.chapters) return;
+      var list = CHAP_DEFAULT.map(function(d){ var o = j.chapters[d.view] || {}; return {id:d.id, view:d.view, hash:d.hash, file:o.file || d.file, enabled:o.enabled !== false}; });
+      setManifest(list); render(); refreshView();
+    }).catch(function(){});
+  }
+  if(window.CL_INLINE && window.CL_INLINE["chapters.json"]){ /* preview bundle: defaults are fine */ }
+
+  // ---------- Student login, registration and the lock ----------
+  var PREVIEW = !!window.CL_PREVIEW, gateTab = "login", gateMsg = "", gateBusy = false, rv = {};
+  function unlocked(){ return PREVIEW || (!CLOUD_ON && auth.state === "open") || auth.state === "approved" || auth.state === "admin"; }
+  function setLock(){
+    var lock = !unlocked();
+    document.body.classList.toggle("locked", lock);
+    var who = document.getElementById("whoami"), out = document.getElementById("logoutBtn"), al = document.getElementById("adminLink"), on = document.getElementById("openNote");
+    var signed = auth.state === "approved" || auth.state === "admin";
+    who.hidden = out.hidden = !signed;
+    if(signed) who.textContent = auth.isAdmin ? "Teacher" : ((auth.student && auth.student.name) || "");
+    al.hidden = !(auth.isAdmin || (!CLOUD_ON && !PREVIEW));
+    on.hidden = !(!CLOUD_ON && !PREVIEW);
+    if(lock) renderGate();
+  }
+  function renderGate(){
+    var g = document.getElementById("gate"); if(!g) return;
+    var st = auth.state, html = "";
+    if(st === "init" || st === "checking"){ g.querySelector(".gate-in").innerHTML = '<h2>Checking your login…</h2><p class="small">Please wait.</p>'; return; }
+    if(st === "error"){ g.querySelector(".gate-in").innerHTML = '<h2>Cannot connect</h2><p class="admin-err">'+esc(auth.notice)+'</p><p><button class="btn solid" type="button" id="gateReload">Try again</button></p>'; return; }
+    var msg = gateMsg || auth.notice || "";
+    var isErr = !/received|sent/i.test(msg);
+    var tabs = '<div class="gate-tabs"><button type="button" data-g="login" class="'+(gateTab==="login"?"on":"")+'">Login</button><button type="button" data-g="register" class="'+(gateTab==="register"?"on":"")+'">Register</button></div>';
+    if(gateTab === "login"){
+      html = tabs + '<form class="admin-form" id="loginForm"><input type="email" id="lgEmail" placeholder="E-mail id" autocomplete="username" required><input type="password" id="lgPass" placeholder="Password" autocomplete="current-password" required><button class="btn solid" type="submit"'+(gateBusy?' disabled':'')+'>'+(gateBusy?'Please wait…':'Login')+'</button><button class="linkbtn" type="button" id="lgForgot">Forgot password?</button></form>';
+    } else if(gateTab === "register"){
+      html = tabs + '<p class="small">Register once. The teacher will approve your registration, then you can log in with your e-mail id and password.</p><form class="admin-form" id="regForm">' +
+        '<input id="rgName" value="'+esc(rv.name||"")+'" placeholder="Full name (as on your college record)" autocomplete="name" required>' +
+        '<input type="email" id="rgEmail" value="'+esc(rv.email||"")+'" placeholder="E-mail id (this is your login)" autocomplete="email" required>' +
+        '<input id="rgRoll" value="'+esc(rv.roll||"")+'" placeholder="Roll number / enrolment number" required>' +
+        '<input id="rgProg" value="'+esc(rv.programme||"")+'" placeholder="Programme and year (e.g. SY B.Sc. IT)" required>' +
+        '<input type="password" id="rgPass" placeholder="Password (at least 10 characters)" minlength="10" autocomplete="new-password" required>' +
+        '<input type="password" id="rgPass2" placeholder="Confirm password" minlength="10" autocomplete="new-password" required>' +
+        '<label class="small"><input type="checkbox" id="rgOk" required> I have read the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a> and the <a href="terms.html" target="_blank" rel="noopener">terms of use</a>. I agree that these details are used only to approve my access and run this study app, and that the notes are for my own study only.</label>' +
+        '<button class="btn solid" type="submit"'+(gateBusy?' disabled':'')+'>'+(gateBusy?'Please wait…':'Register')+'</button></form>';
+    }
+    g.querySelector(".gate-in").innerHTML = '<h2>Student login</h2>' + html + '<div class="'+(isErr?"admin-err":"admin-ok")+'" id="gateMsg" aria-live="polite">'+esc(msg)+'</div>';
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target; if(!t.closest) return;
+    var gt = t.closest("[data-g]"); if(gt){ gateTab = gt.getAttribute("data-g"); gateMsg = ""; auth.notice = ""; renderGate(); return; }
+    if(t.id === "gateReload"){ location.reload(); return; }
+    if(t.id === "logoutBtn"){ window.CLCloud.logout(); return; }
+    if(t.id === "lgForgot"){
+      var em = (document.getElementById("lgEmail").value || "").trim();
+      if(!em){ gateMsg = "Type your e-mail id first, then tap Forgot password."; renderGate(); return; }
+      window.CLCloud.resetPassword(em).then(function(){ gateMsg = "A password reset link has been sent, if this e-mail is registered."; renderGate(); }).catch(function(err){ gateMsg = err.message; renderGate(); });
+    }
+  });
+  document.addEventListener("submit", function(e){
+    var f = e.target;
+    if(f.id === "loginForm"){
+      e.preventDefault(); gateMsg = ""; auth.notice = ""; gateBusy = true; var em = document.getElementById("lgEmail").value.trim(), pw = document.getElementById("lgPass").value; renderGate();
+      window.CLCloud.login(em, pw).then(function(){ gateBusy = false; if(document.body.classList.contains("locked")) renderGate(); }).catch(function(err){ gateBusy = false; gateMsg = err.message; renderGate(); });
+    }
+    if(f.id === "regForm"){
+      e.preventDefault(); gateMsg = "";
+      var p1 = document.getElementById("rgPass").value, p2 = document.getElementById("rgPass2").value;
+      if(p1.length < 10){ gateMsg = "Use a password of at least 10 characters."; renderGate(); return; }
+      if(p1 !== p2){ rv = {name:document.getElementById("rgName").value, email:document.getElementById("rgEmail").value, roll:document.getElementById("rgRoll").value, programme:document.getElementById("rgProg").value}; gateMsg = "The two passwords are not the same."; renderGate(); return; }
+      var d = {name:document.getElementById("rgName").value.trim(), email:document.getElementById("rgEmail").value.trim().trim(),
+        roll:document.getElementById("rgRoll").value.trim(), programme:document.getElementById("rgProg").value.trim().trim()};
+      rv = d; gateBusy = true; renderGate();
+      window.CLCloud.register(d, p1).then(function(){ gateBusy = false; rv = {}; gateTab = "login"; gateMsg = "Registration received. You can log in after the admin approves it."; renderGate(); })
+        .catch(function(err){ gateBusy = false; gateMsg = err.message; renderGate(); });
+    }
+  });
+
+  // ---------- Content protection for students (deterrents; the notes never exist as downloadable files) ----------
+  function protectOn(){ return document.body.classList.contains("protected"); }
+  ["contextmenu","copy","cut","dragstart"].forEach(function(ev){ document.addEventListener(ev, function(e){ if(protectOn() && !/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||"")) e.preventDefault(); }); });
+  document.addEventListener("keydown", function(e){
+    if(!protectOn()) return;
+    var k = (e.key || "").toLowerCase(), c = e.ctrlKey || e.metaKey;
+    if(e.key === "F12" || (c && (k === "s" || k === "u" || k === "c" && !/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||"")))
+       || (c && e.shiftKey && "ijck".indexOf(k) >= 0) || (e.metaKey && e.altKey && "iuj".indexOf(k) >= 0)){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  function applyProtection(){
+    var stu = auth.state === "approved";
+    document.body.classList.toggle("protected", stu);
+    setMarks(stu, auth.user && auth.user.uid);
+    var wm = document.getElementById("wm");
+    wm.textContent = stu ? "Registered to " + ((auth.student && auth.student.name) || "") + " · " + ((auth.user && auth.user.email) || (auth.student && auth.student.email) || "") : "";
+  }
+  // ---------- Hidden identifying mark (leak tracing): invisible characters that encode a short code of the student ----------
+  var ZW0 = "\u200B", ZW1 = "\u200C", ZWD = "\u200D", markStr = "", markObs = null, markTimer = null;
+  function idCode(uid){ var h = 2166136261; uid = String(uid || ""); for(var i = 0; i < uid.length; i++){ h ^= uid.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h & 0xFFFFFF; }
+  function encodeMark(n){ var b = ""; for(var i = 23; i >= 0; i--) b += ((n >> i) & 1) ? ZW1 : ZW0; return ZWD + b + ZWD; }
+  function decodeMarks(text){
+    var out = [], re = new RegExp(ZWD + "([" + ZW0 + ZW1 + "]{24})" + ZWD, "g"), m;
+    while((m = re.exec(text || ""))){ var n = 0; for(var i = 0; i < 24; i++) n = (n << 1) | (m[1].charAt(i) === ZW1 ? 1 : 0); if(out.indexOf(n) < 0) out.push(n); }
+    return out;
+  }
+  function applyMarks(){
+    if(!markStr) return;
+    if(markObs) markObs.disconnect();
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function(n){
+      var p = n.parentNode; if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p.nodeName) || (p.closest && p.closest("#wm,.gate,#adminBody"))) return NodeFilter.FILTER_REJECT;
+      return n.nodeValue.length >= 50 && n.nodeValue.indexOf(ZWD) < 0 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } }), list = [], n;
+    while((n = w.nextNode())) list.push(n);
+    list.forEach(function(t){ var v = t.nodeValue, i = v.search(/[.;:] \S/); i = i < 0 ? Math.floor(v.length / 2) : i + 1; t.nodeValue = v.slice(0, i) + markStr + v.slice(i); });
+    if(markObs) markObs.observe(document.body, {childList:true, subtree:true, characterData:true});
+  }
+  function setMarks(on, uid){
+    markStr = on ? encodeMark(idCode(uid)) : "";
+    if(!markObs && window.MutationObserver) markObs = new MutationObserver(function(){ clearTimeout(markTimer); markTimer = setTimeout(applyMarks, 300); });
+    if(on) applyMarks(); else if(markObs) markObs.disconnect();
+  }
+  var cloudBound = false, prevState = "init", adminUnsubs = [];
+  function applyAuth(a){
+    var was = prevState; auth = a; prevState = a.state;
+    if((was === "approved" || was === "admin") && a.state === "out"){   // logged out or un-approved: wipe this page completely
+      done = {}; save(KEY, done); location.hash = "#home"; location.reload(); return;
+    }
+    if(a.state === "approved" || a.state === "admin"){ if(!location.hash) location.hash = "#home"; }
+    if(a.state === "admin") startAdminFeeds(); else stopAdminFeeds();
+    applyProtection(); setLock(); render(); route();
+  }
+  function bindCloud(){
+    var C = window.CLCloud; if(!C || cloudBound) return; cloudBound = true;
+    if(!C.configured){ CLOUD_ON = false; auth = {state:"open", notice:"", isAdmin:false}; setLock(); render(); route(); return; }
+    CLOUD_ON = true;
+    C.onFlags(function(f){ flags = f; render(); refreshView(); });
+    C.onAuth(applyAuth);
+  }
+  document.addEventListener("cl-cloud-ready", bindCloud);
+  setTimeout(function(){ if(!PREVIEW && auth.state === "init"){ auth = {state:"error", notice:"The login service did not respond. Check your internet connection and reload the page.", isAdmin:false}; setLock(); } }, 9000);
+
+  // ---------- Teacher (admin) panel ----------
+  var regs = [], presence = [], stats = {total:0}, published = {}, adminTab = "regs", regFilter = "all", regQuery = "", adminNote = "", built = "", auditLog = [], traceOut = "";
+  var ACTIVE_MS = 150000, adminTimer = null;
+  var ALLPAGES = ["app","ch11","ch12","ch13","ch14","ch15","ch16","ch21","ch22","ch23","ch24","ch25","ch26","ch27","ch28","ch31","ch32","ch33","ch34","ch35","ch36","ch91","ch92","ch93","ch94","unit1","unit2","unit3","revision"];
+  function startAdminFeeds(){
+    stopAdminFeeds(); var C = window.CLCloud;
+    adminUnsubs.push(C.onStudents(function(l){ regs = l; updateAdmin(); }));
+    adminUnsubs.push(C.onPresence(function(l){ presence = l; updateAdmin(); }));
+    adminUnsubs.push(C.onStats(function(s){ stats = s || {total:0}; updateAdmin(); }));
+    adminUnsubs.push(C.onPublished(function(p){ published = p || {}; updateAdmin(); }));
+    if(C.onAudit) adminUnsubs.push(C.onAudit(function(l){ auditLog = l; if(adminTab === "sec") updateAdmin(); }));
+    adminTimer = setInterval(function(){ updateAdmin(); }, 20000);
+  }
+  function stopAdminFeeds(){ adminUnsubs.forEach(function(u){ try{ u(); }catch(e){} }); adminUnsubs = []; if(adminTimer){ clearInterval(adminTimer); adminTimer = null; } }
+  function fmtDate(ms){ if(!ms) return "—"; var d = new Date(ms); return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) + " " + d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}); }
+  function activeList(){ var now = Date.now(); return presence.filter(function(p){ return now - (p.ts || 0) < ACTIVE_MS; }).sort(function(a,b){ return (a.name||"").localeCompare(b.name||""); }); }
+  function renderAdmin(){ built = ""; updateAdmin(true); }
+  function updateAdmin(force){
+    var box = document.getElementById("adminBody"); if(!box || current !== "admin") return;
+    if(!CLOUD_ON){
+      box.innerHTML = '<p>Student login and the teacher panel are not connected yet.</p><p class="small">Set up Firebase as described in the README (Part E). Until then this copy is open to everyone.</p>'; built = ""; return;
+    }
+    if(!auth.isAdmin){ box.innerHTML = '<p>Only the teacher can open this page.</p>'; built = ""; return; }
+    if(built !== adminTab || force){
+      built = adminTab;
+      box.innerHTML = '<div class="gate-tabs" id="adminTabs"></div><div id="adminPane"></div>';
+    }
+    var pend = regs.filter(function(r){ return r.approved !== true; }).length;
+    document.getElementById("adminTabs").innerHTML =
+      '<button type="button" data-at="regs" class="'+(adminTab==="regs"?"on":"")+'">Registrations'+(pend?' ('+pend+' pending)':'')+'</button>' +
+      '<button type="button" data-at="live" class="'+(adminTab==="live"?"on":"")+'">Live and hits ('+activeList().length+')</button>' +
+      '<button type="button" data-at="chap" class="'+(adminTab==="chap"?"on":"")+'">Chapters and content</button>' +
+      '<button type="button" data-at="sec" class="'+(adminTab==="sec"?"on":"")+'">Security</button>';
+    var pane = document.getElementById("adminPane");
+    if(adminTab === "regs") paneRegs(pane); else if(adminTab === "live") paneLive(pane); else if(adminTab === "sec") paneSec(pane); else paneChap(pane);
+  }
+  function paneRegs(pane){
+    if(!pane.querySelector("#regList")){
+      pane.innerHTML = '<p id="regStats" class="small"></p><div class="admin-form" style="max-width:none"><input id="regQ" type="search" placeholder="Search name, e-mail, roll number" value="'+esc(regQuery)+'"></div>' +
+        '<div class="chips" id="regChips"></div><p><button class="btn" type="button" id="csvGo">Download list (CSV)</button></p><div class="admin-err" id="adminNote" aria-live="polite"></div><div id="regList"></div>';
+    }
+    var ok = regs.filter(function(r){ return r.approved === true; }).length;
+    document.getElementById("regStats").innerHTML = '<b>'+regs.length+'</b> registered · <b>'+ok+'</b> approved · <b>'+(regs.length-ok)+'</b> not approved';
+    document.getElementById("regChips").innerHTML = [["all","All"],["pending","Not approved"],["ok","Approved"]].map(function(f){ return '<button type="button" class="chip fchip'+(regFilter===f[0]?' on':'')+'" data-rf="'+f[0]+'">'+f[1]+'</button>'; }).join(" ");
+    document.getElementById("adminNote").textContent = adminNote;
+    var q = regQuery.toLowerCase();
+    var list = regs.filter(function(r){
+      if(regFilter === "pending" && r.approved === true) return false; if(regFilter === "ok" && r.approved !== true) return false;
+      return !q || [r.name,r.email,r.roll,r.programme].join(" ").toLowerCase().indexOf(q) >= 0;
+    }).sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+    var h = list.map(function(r){
+      return '<div class="admin-row"><div class="t"><b>'+esc(r.name||"")+'</b><small>'+esc(r.email||"")+'</small><small>Roll '+esc(r.roll||"")+' · '+esc(r.programme||"")+'</small><small>Registered '+fmtDate(r.createdAt)+' · Hits '+(r.hits||0)+' · Last login '+fmtDate(r.lastLogin)+'</small></div>' +
+        '<div style="text-align:right"><label class="sw"><input type="checkbox" data-ap="'+esc(r.uid)+'" '+(r.approved===true?'checked':'')+'> '+(r.approved===true?'Approved':'Not approved')+'</label><br><button class="linkbtn" type="button" data-del="'+esc(r.uid)+'">Delete record</button></div></div>';
+    }).join("");
+    document.getElementById("regList").innerHTML = h || '<p class="small">No registrations to show.</p>';
+  }
+  function paneSec(pane){
+    if(!pane.querySelector("#traceIn")){
+      pane.innerHTML = '<h3>Trace a leaked copy</h3><p class="small">Every approved student sees the notes with an invisible mark that is different for each student. If a copy of the text is found somewhere it should not be, paste it here to see whose login it came from. A mark can be lost if the text was retyped, or passed through some tools, so "no mark found" does not prove anything.</p>' +
+        '<div class="admin-form" style="max-width:none"><textarea id="traceIn" rows="5" placeholder="Paste the leaked text here"></textarea><button class="btn solid" type="button" id="traceGo">Find the mark</button></div><div id="traceOut" aria-live="polite"></div>' +
+        '<h3 style="margin-top:20px">Activity log</h3><p class="small">The last 60 things done with the teacher login. Nobody can edit or erase this list.</p><div id="auditList"></div>';
+    }
+    document.getElementById("traceOut").innerHTML = traceOut;
+    document.getElementById("auditList").innerHTML = auditLog.length ? auditLog.map(function(a){ var r = regs.filter(function(x){ return x.uid === a.target; })[0];
+      return '<div class="admin-row"><div class="t"><b>'+esc(a.what||"")+'</b><small>'+esc(r ? r.name : (a.target||""))+'</small></div><small>'+fmtDate(a.ts)+'</small></div>'; }).join("") : '<p class="small">Nothing recorded yet.</p>';
+  }
+  function csvCell(v){ v = String(v == null ? "" : v); if(/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  function downloadCsv(){
+    var rows = [["Name","E-mail","Roll or enrolment number","Programme","Approved","Registered","Hits","Last login"]].concat(regs.map(function(r){
+      return [r.name, r.email, r.roll, r.programme, r.approved === true ? "Yes" : "No", r.createdAt ? new Date(r.createdAt).toISOString() : "", r.hits || 0, r.lastLogin ? new Date(r.lastLogin).toISOString() : ""]; }));
+    var blob = new Blob(["\ufeff" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n")], {type:"text/csv"});
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "registrations.csv"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function runTrace(){
+    var found = decodeMarks(document.getElementById("traceIn").value);
+    if(!found.length){ traceOut = '<p class="admin-err">No mark found in this text.</p>'; }
+    else traceOut = found.map(function(c){
+      var m = regs.filter(function(r){ return idCode(r.uid) === c; });
+      return m.length ? m.map(function(r){ return '<p class="admin-ok">Mark found. This copy came from the login of <b>'+esc(r.name)+'</b> ('+esc(r.email)+', roll '+esc(r.roll||"")+').</p>'; }).join("") : '<p class="admin-err">A mark was found but it matches no current registration (the record may have been deleted).</p>';
+    }).join("");
+    updateAdmin(true);
+  }
+  function paneLive(pane){
+    var act = activeList();
+    pane.innerHTML = '<div class="stats"><div class="stat"><b>'+act.length+'</b><span>Active now</span></div><div class="stat"><b>'+(stats.total||0)+'</b><span>Total hits till date</span></div><div class="stat"><b>'+regs.filter(function(r){return r.approved===true;}).length+'</b><span>Approved students</span></div></div>' +
+      '<p class="small">Active means the app was open in the last 2½ minutes. A hit is counted each time a student opens the app and is logged in.</p><h3>Active now</h3>' +
+      (act.length ? act.map(function(p){ return '<div class="admin-row"><div class="t"><b>'+esc(p.name||"")+'</b><small>'+esc(p.email||"")+'</small></div><small>Online since '+fmtDate(p.since)+'</small></div>'; }).join("") : '<p class="small">Nobody is online right now.</p>');
+  }
+  function paneChap(pane){
+    var rows = "", total = 0, on = 0;
+    function row(id, label){ total++; var o = chapOn(id), v = CHAPS[id].view, pub = published[v] ? "published "+fmtDate(published[v]) : "NOT published yet"; if(o) on++;
+      return '<div class="admin-row"><div class="t">'+esc(label)+'<small>'+(o?'Students see: Open notes':'Students see: Content soon')+' · '+pub+'</small></div><label class="sw"><input type="checkbox" data-sw="'+esc(v)+'" '+(o?'checked':'')+'> '+(o?'On':'Off')+'</label></div>'; }
+    UNITS.forEach(function(u){ rows += '<h3 style="margin-top:12px">'+esc(u.title)+'</h3>'; u.topics.forEach(function(t){ rows += row(t.id, t.id+" "+t.t); }); });
+    rows += '<h3 style="margin-top:12px">Self-learning topics</h3>'; SELF.forEach(function(t,i){ rows += row(t.id, "SL"+(i+1)+" "+t.t); });
+    var pg = ["app","unit1","unit2","unit3","revision"].map(function(v){ return '<small>'+v+': '+(published[v] ? "published "+fmtDate(published[v]) : "NOT published yet")+'</small>'; }).join("");
+    var focus = document.activeElement && document.activeElement.id;
+    if(!pane.querySelector("#pubBox")){
+      pane.innerHTML = '<div class="box" id="pubBox"><h3>Publish or update content</h3><p class="small">Choose the files (app.html, ch11.html … ch94.html, unit1.html … unit3.html, revision.html) from your computer. They are stored in the database and sent only to approved students. To update one chapter later, upload just that file.</p>' +
+        '<input type="file" id="pubFiles" multiple accept=".html"> <button class="btn solid" type="button" id="pubGo">Upload</button><div id="pubOut" class="small"></div><div id="pubPages" class="small"></div></div>' +
+        '<p id="chapSum"></p><p><button class="btn" type="button" data-all="1">Switch all on</button> <button class="btn" type="button" data-all="0">Switch all off</button></p><div class="admin-err" id="adminNote"></div><div id="chapList"></div>';
+    }
+    document.getElementById("pubPages").innerHTML = pg;
+    document.getElementById("chapSum").innerHTML = '<b>'+on+' of '+total+'</b> chapters are open to students.';
+    document.getElementById("adminNote").textContent = adminNote;
+    document.getElementById("chapList").innerHTML = rows;
+  }
+  function publishFiles(files){
+    var out = document.getElementById("pubOut"), n = 0, bad = [], list = Array.prototype.slice.call(files);
+    if(!list.length){ out.textContent = "Choose one or more files first."; return; }
+    out.textContent = "Uploading…";
+    list.reduce(function(p, f){
+      return p.then(function(){
+        var v = f.name.replace(/\.html$/i, "");
+        if(ALLPAGES.indexOf(v) < 0){ bad.push(f.name+" (name not recognised)"); return; }
+        return f.text().then(function(t){ if(t.length > 900000) throw new Error("too big"); return window.CLCloud.putContent(v, t); }).then(function(){ n++; }).catch(function(){ bad.push(f.name+" (could not upload)"); });
+      });
+    }, Promise.resolve()).then(function(){ out.textContent = n+" file(s) uploaded."+(bad.length?" Problems: "+bad.join(", "):""); });
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target; if(!t.closest) return;
+    var at = t.closest("[data-at]"); if(at){ adminTab = at.getAttribute("data-at"); updateAdmin(true); return; }
+    var dl = t.closest("[data-del]");
+    if(dl){ var u = dl.getAttribute("data-del"), r0 = regs.filter(function(x){ return x.uid === u; })[0] || {};
+      if(window.confirm("Delete the registration record of " + (r0.name || "this student") + "? This cannot be undone. Also delete their login in the Firebase console (Authentication).")){
+        adminNote = ""; window.CLCloud.deleteStudent(u).catch(function(){ adminNote = "Could not delete. Check your connection."; updateAdmin(); }); }
+      return; }
+    if(t.id === "csvGo"){ downloadCsv(); return; }
+    if(t.id === "traceGo"){ runTrace(); return; }
+    var rf = t.closest("[data-rf]"); if(rf){ regFilter = rf.getAttribute("data-rf"); updateAdmin(); return; }
+    if(t.id === "pubGo"){ publishFiles(document.getElementById("pubFiles").files); return; }
+    var all = t.closest("[data-all]");
+    if(all){ var m = {}; Object.keys(CHAPS).forEach(function(k){ m[CHAPS[k].view] = all.getAttribute("data-all") === "1"; }); saveFlags(m); }
+  });
+  document.addEventListener("input", function(e){ if(e.target.id === "regQ"){ regQuery = e.target.value; updateAdmin(); } });
+  document.addEventListener("change", function(e){
+    var cb = e.target; if(!cb.matches) return;
+    if(cb.matches("[data-ap]")){
+      adminNote = ""; var uid = cb.getAttribute("data-ap"), val = cb.checked;
+      window.CLCloud.setApproved(uid, val).catch(function(){ adminNote = "Could not save the approval. Check your connection."; cb.checked = !val; updateAdmin(); });
+    }
+    if(cb.matches("[data-sw]")){
+      var m = {}; Object.keys(CHAPS).forEach(function(k){ m[CHAPS[k].view] = chapOn(k); }); m[cb.getAttribute("data-sw")] = cb.checked; saveFlags(m);
+    }
+  });
+  function saveFlags(map){
+    adminNote = "Saving…"; updateAdmin();
+    window.CLCloud.setFlags(map).then(function(){ adminNote = ""; updateAdmin(); }).catch(function(){ adminNote = "Could not save. Check your connection."; updateAdmin(); });
+  }
+
+  // ---------- Hash routing ----------
+  var ROUTES = {"home":"home","index":"index","self-learn":"self","outcomes":"outcomes","unit-1":"unit1","ch-1-1":"ch11","ch-1-2":"ch12","ch-1-3":"ch13","ch-1-4":"ch14","ch-1-5":"ch15","ch-1-6":"ch16","ch-2-1":"ch21","ch-2-2":"ch22","ch-2-3":"ch23","ch-2-4":"ch24","ch-2-5":"ch25","ch-2-6":"ch26","ch-2-7":"ch27","ch-2-8":"ch28","unit-2":"unit2","ch-3-1":"ch31","ch-3-2":"ch32","ch-3-3":"ch33","ch-3-4":"ch34","ch-3-5":"ch35","unit-3":"unit3","ch-3-6":"ch36","ch-s-1":"ch91","ch-s-2":"ch92","ch-s-3":"ch93","ch-s-4":"ch94","revision":"revision","admin":"admin"}, current = "home";
+  var TAB_OF = {unit1:"index",ch11:"index",ch12:"index",ch13:"index",ch14:"index",ch15:"index",ch16:"index",ch21:"index",ch22:"index",ch23:"index",ch24:"index",ch25:"index",ch26:"index",ch27:"index",ch28:"index",unit2:"index",ch31:"index",ch32:"index",ch33:"index",ch34:"index",ch35:"index",unit3:"index",ch36:"index",ch91:"self",ch92:"self",ch93:"self",ch94:"self",revision:"home",admin:"home"};
+  function route(){
+    var h = (location.hash||"").replace("#",""); current = ROUTES[h] || "home";
+    ["home","index","self","outcomes","unit1","ch11","ch12","ch13","ch14","ch15","ch16","ch21","ch22","ch23","ch24","ch25","ch26","ch27","ch28","unit2","ch31","ch32","ch33","ch34","ch35","unit3","ch36","ch91","ch92","ch93","ch94","revision","admin"].forEach(function(v){ document.getElementById("view-"+v).hidden = (v!==current); });
+    if(isPage(current)) openChapter(current);
+    if(current==="admin") renderAdmin();
+    document.querySelectorAll("nav.tabs a").forEach(function(a){
+      if(a.getAttribute("data-view")===(TAB_OF[current]||current)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", route);
+  // Progress loaded from the cloud (firebase-sync.js) replaces local progress
+  document.addEventListener("cl-progress-remote", function(e){
+    if(e.detail && typeof e.detail === "object"){ done = e.detail; save(KEY, done); render(); }
+  });
+
+  // ---------- Theme: auto → light → dark ----------
+  var themes = ["auto","light","dark"], theme = load(THEME_KEY, "auto");
+  function applyTheme(){
+    if(theme==="auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeLabel").textContent = theme;
+  }
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    theme = themes[(themes.indexOf(theme)+1)%3]; save(THEME_KEY, theme); applyTheme();
+  });
+
+  // ---------- No offline copies: remove any older service worker and cache ----------
+  try{ if("serviceWorker" in navigator){ navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+    if(window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){}); }}catch(e){}
+
+  // ---------- Mind maps: blank until tapped ----------
+  function buildMindMaps(){
+    document.querySelectorAll(".mm[data-mm]").forEach(function(mm){
+      if(mm.dataset.built) return; mm.dataset.built = "1";
+      var cfg = JSON.parse(mm.getAttribute("data-mm"));
+      var n = cfg.nodes, slots = [[0,0],[0,1],[0,2],[2,0],[2,1],[2,2]];
+      var html = '<svg class="links" aria-hidden="true"></svg>';
+      function node(text, cls, r, c){
+        return '<button type="button" class="mm-node '+cls+'" aria-pressed="false" style="grid-row:'+(r+1)+';grid-column:'+(c+1)+'">' +
+          '<span class="hint">'+(cls==="center"?"?":"tap to reveal")+'</span><span class="txt">'+text+'</span></button>';
+      }
+      html += node(cfg.center, "center", 1, 1);
+      n.forEach(function(t,i){ html += node(t, "branch", slots[i][0], slots[i][1]); });
+      mm.innerHTML = html;
+      var ctrl = document.createElement("div"); ctrl.className = "mm-ctrl";
+      ctrl.innerHTML = '<p>Tap any box to reveal it, tap again to hide it.</p><button type="button" class="btn" data-act="show">Reveal all</button><button type="button" class="btn" data-act="hide">Hide all</button>';
+      mm.after(ctrl);
+      ctrl.addEventListener("click", function(e){
+        var act = e.target.getAttribute && e.target.getAttribute("data-act"); if(!act) return;
+        mm.querySelectorAll(".mm-node").forEach(function(b){ b.classList.toggle("on", act==="show"); b.setAttribute("aria-pressed", act==="show"); });
+      });
+      mm.addEventListener("click", function(e){
+        var b = e.target.closest(".mm-node"); if(!b) return;
+        var on = b.classList.toggle("on"); b.setAttribute("aria-pressed", on);
+      });
+    });
+    drawLinks();
+  }
+  function drawLinks(){
+    document.querySelectorAll(".mm").forEach(function(mm){
+      var svg = mm.querySelector("svg.links"); if(!svg || !mm.offsetWidth) return;
+      var box = mm.getBoundingClientRect(), c = mm.querySelector(".center").getBoundingClientRect();
+      var cx = c.left + c.width/2 - box.left, cy = c.top + c.height/2 - box.top, out = "";
+      mm.querySelectorAll(".branch").forEach(function(b){
+        var r = b.getBoundingClientRect();
+        out += '<line x1="'+cx+'" y1="'+cy+'" x2="'+(r.left + r.width/2 - box.left)+'" y2="'+(r.top + r.height/2 - box.top)+'"/>';
+      });
+      svg.setAttribute("viewBox","0 0 "+box.width+" "+box.height); svg.innerHTML = out;
+    });
+  }
+  window.addEventListener("resize", drawLinks);
+  window.addEventListener("beforeprint", drawLinks);
+
+  // ---------- Print ----------
+  document.addEventListener("click", function(e){
+    if(e.target.id === "printBtn"){ try{ drawLinks(); window.print(); }catch(err){} }
+  });
+
+  // ================= Chapter 1.1 =================
+  // ---------- Tooltips (tap or hover) ----------
+  var tipEl = document.createElement("div"); tipEl.className = "tip-pop"; tipEl.setAttribute("role","tooltip"); document.body.appendChild(tipEl);
+  var tipFor = null;
+  function showTip(t){
+    tipFor = t; tipEl.textContent = t.getAttribute("data-tip"); tipEl.style.display = "block";
+    var r = t.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    var left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width/2 - w/2));
+    var top = r.top - h - 8; if(top < 8) top = r.bottom + 8;
+    tipEl.style.left = left+"px"; tipEl.style.top = top+"px";
+  }
+  function hideTip(){ tipEl.style.display = "none"; tipFor = null; }
+  document.addEventListener("mouseover", function(e){ var t = e.target.closest && e.target.closest(".tip"); if(t) showTip(t); });
+  document.addEventListener("mouseout", function(e){ if(e.target.closest && e.target.closest(".tip")) hideTip(); });
+  document.addEventListener("focusin", function(e){ var t = e.target.closest && e.target.closest(".tip"); if(t) showTip(t); });
+  document.addEventListener("focusout", hideTip);
+  document.addEventListener("click", function(e){
+    var t = e.target.closest && e.target.closest(".tip");
+    if(t){ if(tipFor === t && tipEl.style.display === "block" && e.detail === 0) hideTip(); else showTip(t); } else hideTip();
+  });
+  window.addEventListener("scroll", hideTip, {passive:true});
+  window.addEventListener("hashchange", hideTip);
+
+  function initStory(root, scenes, printId){
+    var $ = function(k){ return root.querySelector("[data-r="+k+"]"); };
+    // Spread the correct choice over different positions (fixed pattern, not random)
+    scenes = scenes.map(function(sc,si){
+      var n = sc.ch.length, k = 0; sc.ch.forEach(function(c,j){ if(c.g) k = j; });
+      var t = (si*2+1)%n, r = ((k-t)%n+n)%n, ch = sc.ch.slice(r).concat(sc.ch.slice(0,r));
+      return {title:sc.title,text:sc.text,ch:ch,cc:sc.cc};
+    });
+    var s = {i:0, safety:100, cards:0, done:false};
+    function meter(){ var m = $("meter"); m.style.width = s.safety+"%"; m.style.background = s.safety>=70?"var(--ok)":s.safety>=40?"var(--warn)":"#c0392b"; }
+    function render(){
+      var sc = scenes[s.i];
+      $("steps").innerHTML = scenes.map(function(_,k){ return '<i class="'+(k<s.i?"done":k===s.i?"cur":"")+'">'+(k+1)+'</i>'; }).join("");
+      meter(); $("scene").textContent = "Scene "+(s.i+1)+" of "+scenes.length;
+      $("title").textContent = sc.title; $("text").innerHTML = sc.text;
+      $("choices").innerHTML = sc.ch.map(function(c,k){ return '<button type="button" data-ch="'+k+'">'+esc(c.t)+'</button>'; }).join("");
+      $("fb").innerHTML = ""; $("fb").className = "story-fb"; $("concept").hidden = true; $("next").innerHTML = "";
+      $("cards").textContent = "Concept cards: "+s.cards+" of "+scenes.length; s.done = false;
+    }
+    root.addEventListener("click", function(e){
+      var b = e.target.closest("[data-ch]");
+      if(b && !s.done){
+        s.done = true; var k = +b.getAttribute("data-ch"), sc = scenes[s.i], c = sc.ch[k];
+        if(!c.g) s.safety = Math.max(0, s.safety-15);
+        $("choices").querySelectorAll("button").forEach(function(x,j){ x.disabled = true; if(sc.ch[j].g) x.classList.add("ok"); else if(j===k) x.classList.add("no"); });
+        $("fb").className = "story-fb "+(c.g?"ok":"no");
+        $("fb").innerHTML = "<b>"+(c.g?"Good choice. ":"Not the best choice. ")+"</b>"+esc(c.f)+(c.g?"":" <i>(The correct option is highlighted.)</i>");
+        $("concept").hidden = false; $("concept").innerHTML = "<b>"+sc.cc.h+"</b>"+sc.cc.b;
+        s.cards++; $("cards").textContent = "Concept cards: "+s.cards+" of "+scenes.length; meter();
+        if(s.i < scenes.length-1) $("next").innerHTML = '<button type="button" class="btn solid" data-nx style="font-size:15px;padding:8px 20px;margin-top:8px">Next scene ›</button>';
+        else $("next").innerHTML = '<div class="def"><b>Story complete.</b> Case strength: '+s.safety+'%. '+(s.safety>=85?"Excellent: you spotted almost every trap.":s.safety>=55?"Good. Replay for 100%.":"Replay and watch for the warning signs.")+'</div>';
+        return;
+      }
+      if(e.target.closest("[data-nx]")){ s.i++; render(); root.scrollIntoView({block:"start",behavior:"smooth"}); }
+      if(e.target.closest("[data-r=restart]")){ s = {i:0,safety:100,cards:0,done:false}; render(); }
+    });
+    render();
+    var p = document.getElementById(printId);
+    if(p) p.innerHTML = scenes.map(function(sc,k){ return "<tr><td>"+(k+1)+". "+esc(sc.title)+"</td><td>"+esc(sc.ch.filter(function(c){return c.g;})[0].t)+"</td><td>"+sc.cc.h+"</td></tr>"; }).join("");
+  }
+  function initArena(root, qs, printId){
+    var $ = function(k){ return root.querySelector("[data-r="+k+"]"); };
+    // Spread the correct answer over different positions (fixed pattern, not random)
+    qs = qs.map(function(q,i){
+      var n = q.o.length, t = (i*3+q.l)%n, r = ((q.a-t)%n+n)%n;
+      return {l:q.l,q:q.q,o:q.o.slice(r).concat(q.o.slice(0,r)),a:t,e:q.e};
+    });
+    var P = {1:10,2:15,3:20}, done = {}, pts = 0, flt = 0, max = qs.reduce(function(a,q){ return a+P[q.l]; }, 0);
+    function rank(){ var p = pts/max; return p>=.85?"Cyber Sleuth 🕵️":p>=.6?"Investigator":p>=.3?"Analyst":"Rookie 🌱"; }
+    function render(){
+      $("top").textContent = "Points: "+pts+" of "+max+" · Rank: "+rank();
+      var labels = ["All","Level 1 · Basics (10 pts)","Level 2 · Section Detective (15 pts)","Level 3 · Challenge (20 pts)"];
+      $("tabs").innerHTML = labels.map(function(l,i){ return '<button type="button" class="btn'+(flt===i?" on":"")+'" data-t="'+i+'">'+l+'</button>'; }).join("")+'<button type="button" class="btn" data-t="reset">↻ Reset</button>';
+      var h = "";
+      qs.forEach(function(q,i){ if(flt && q.l!==flt) return; var d = done[i];
+        h += '<div class="aq'+(d!==undefined?" done":"")+'" data-i="'+i+'"><div class="q">'+(i+1)+". "+esc(q.q)+' <small>(Level '+q.l+')</small></div>'+
+          q.o.map(function(o,j){ var c = d===undefined?"":(j===q.a?" ok":(j===d?" no":"")); return '<button type="button" class="aopt'+c+'" data-j="'+j+'"'+(d!==undefined?" disabled":"")+'>'+esc(o)+'</button>'; }).join("")+
+          '<div class="ex"><b>'+(d===q.a?"Correct. ":"Not quite. ")+'</b>'+esc(q.e)+'</div></div>'; });
+      $("qs").innerHTML = h;
+    }
+    root.addEventListener("click", function(e){
+      var t = e.target.closest("[data-t]");
+      if(t){ var v = t.getAttribute("data-t"); if(v==="reset"){ done = {}; pts = 0; flt = 0; } else flt = +v; render(); e.stopPropagation(); return; }
+      var o = e.target.closest(".aopt");
+      if(o){ var qi = +o.closest(".aq").getAttribute("data-i"), j = +o.getAttribute("data-j"); if(done[qi]!==undefined) return; done[qi] = j; if(j===qs[qi].a) pts += P[qs[qi].l]; render(); e.stopPropagation(); }
+    });
+    render();
+    var p = document.getElementById(printId);
+    if(p) p.innerHTML = qs.map(function(q){ return "<li>"+esc(q.q)+" <i>Answer: "+esc(q.o[q.a])+".</i> "+esc(q.e)+"</li>"; }).join("");
+  }
+  // ---------- Challenge Zone (one distinct interactive per chapter) ----------
+  (function(){
+    function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+    function sc(root,pts,max){ var s=root.querySelector(".zscore"); if(s) s.textContent="Zone score: "+pts+" of "+max; }
+    function done(root,pts,max){ var m=root.querySelector(".zmsg"); if(!m) return;
+      m.className="zmsg zdone"; m.textContent = pts>=max*.85 ? "Excellent. You have mastered this chapter’s zone. 🏆" : pts>=max*.6 ? "Good work. Revisit the points you missed. 👍" : "Keep going: read the chapter again and retry. 🔁"; }
+    function reset(root,fn){ var b=el("button","zbtn zreset","↺ Reset"); b.type="button"; b.addEventListener("click",fn); return b; }
+    function header(root){ var h=el("div","ztop"); var s=el("span","zscore","Zone score: 0 of 0"); h.appendChild(s); root.appendChild(h); return h; }
+    function perm(n,k){ var a=[],i; for(i=0;i<n;i++) a.push(i); var r=[]; for(i=0;i<n;i++) r.push(a[(i*k+1)%n]); var seen={}, ok=true; r.forEach(function(v){ if(seen[v]) ok=false; seen[v]=1; }); return ok?r:a.slice().reverse(); }
+
+    function order(root,cfg){
+      var items=cfg.items, n=items.length, idx=perm(n,2); if(idx.every(function(v,i){return v===i;})) idx.reverse();
+      var next=0, bad=0;
+      function draw(){
+        root.textContent=""; header(root);
+        var list=el("div","zlist"); idx.forEach(function(k){ var b=el("button","zbtn zitem"); b.type="button";
+          var pos=el("b","zpos", k<next ? String(k+1) : "•"); b.appendChild(pos); b.appendChild(document.createTextNode(" "+items[k]));
+          if(k<next){ b.disabled=true; b.className+=" ok"; }
+          b.addEventListener("click",function(){ if(k<next) return; if(k===next){ next++; } else { bad++; b.className+=" no"; setTimeout(function(){ b.className=b.className.replace(" no",""); },600); root.querySelector(".zmsg").textContent="Not yet. Think about what must come first."; sc(root,Math.max(0,n-bad),n); return; }
+            draw(); }); list.appendChild(b); });
+        root.appendChild(list); var m=el("div","zmsg","Tap the events in order, starting with the earliest."); root.appendChild(m);
+        var pts=Math.max(0,n-bad); sc(root,pts,n); if(next===n) done(root,pts,n);
+        root.appendChild(reset(root,function(){ next=0; bad=0; draw(); }));
+      }
+      draw();
+    }
+
+    function match(root,cfg){
+      var P=cfg.pairs, n=P.length, ridx=perm(n,5), sel=-1, got={}, bad=0;
+      function draw(){
+        root.textContent=""; header(root);
+        var g=el("div","zgrid"), L=el("div","zcol"), R=el("div","zcol");
+        P.forEach(function(p,i){ var b=el("button","zbtn",p[0]); b.type="button"; if(got[i]){ b.disabled=true; b.className+=" ok"; } else if(sel===i) b.className+=" sel";
+          b.addEventListener("click",function(){ sel=i; draw(); }); L.appendChild(b); });
+        ridx.forEach(function(k){ var b=el("button","zbtn",P[k][1]); b.type="button"; if(got[k]){ b.disabled=true; b.className+=" ok"; }
+          b.addEventListener("click",function(){ if(sel<0){ root.querySelector(".zmsg").textContent="First tap a term on the left."; return; }
+            if(sel===k){ got[k]=1; sel=-1; draw(); } else { bad++; b.className+=" no"; root.querySelector(".zmsg").textContent="Not a match. Try again."; setTimeout(function(){ b.className=b.className.replace(" no",""); },600); sc(root,Math.max(0,n-bad),n); } });
+          R.appendChild(b); });
+        g.appendChild(L); g.appendChild(R); root.appendChild(g);
+        var m=el("div","zmsg","Tap a term, then its match."); root.appendChild(m);
+        var c=Object.keys(got).length, pts=Math.max(0,n-bad); sc(root,pts,n); if(c===n) done(root,pts,n);
+        root.appendChild(reset(root,function(){ got={}; sel=-1; bad=0; draw(); }));
+      }
+      draw();
+    }
+
+    function error(root,cfg){
+      var S=cfg.sets.map(function(s,si){ var n=s.s.length, t=(si*2+1)%n, r=((s.bad-t)%n+n)%n; return {s:s.s.slice(r).concat(s.s.slice(0,r)), bad:t, fix:s.fix}; });
+      var ans={}, pts=0;
+      function draw(){
+        root.textContent=""; header(root);
+        S.forEach(function(set,si){ var box=el("div","zbox"); box.appendChild(el("b","zq","Box "+(si+1)+": which statement is wrong?"));
+          set.s.forEach(function(t,k){ var b=el("button","zbtn",t); b.type="button";
+            if(ans[si]!=null){ b.disabled=true; if(k===set.bad) b.className+=" ok"; else if(k===ans[si]) b.className+=" no"; }
+            b.addEventListener("click",function(){ if(ans[si]!=null) return; ans[si]=k; if(k===set.bad) pts++; draw(); }); box.appendChild(b); });
+          if(ans[si]!=null){ var f=el("div","zfix",(ans[si]===set.bad?"Correct. ":"Not quite. ")+set.fix); box.appendChild(f); }
+          root.appendChild(box); });
+        var m=el("div","zmsg","Tap the wrong statement in each box."); root.appendChild(m);
+        sc(root,pts,S.length); if(Object.keys(ans).length===S.length) done(root,pts,S.length);
+        root.appendChild(reset(root,function(){ ans={}; pts=0; draw(); }));
+      }
+      draw();
+    }
+
+    function tf(root,cfg){
+      var I=cfg.items, ans={}, pts=0;
+      function draw(){
+        root.textContent=""; header(root);
+        I.forEach(function(it,i){ var box=el("div","zbox"); box.appendChild(el("b","zq",(i+1)+". "+it.s));
+          var row=el("div","zrow"); [true,false].forEach(function(v){ var b=el("button","zbtn",v?"True":"False"); b.type="button";
+            if(ans[i]!=null){ b.disabled=true; if(v===it.t) b.className+=" ok"; else if(v===ans[i]) b.className+=" no"; }
+            b.addEventListener("click",function(){ if(ans[i]!=null) return; ans[i]=v; if(v===it.t) pts++; draw(); }); row.appendChild(b); });
+          box.appendChild(row); if(ans[i]!=null) box.appendChild(el("div","zfix",(ans[i]===it.t?"Correct. ":"Not quite. ")+"The statement is "+(it.t?"true":"false")+". "+it.e));
+          root.appendChild(box); });
+        root.appendChild(el("div","zmsg","Decide whether each statement is true or false."));
+        sc(root,pts,I.length); if(Object.keys(ans).length===I.length) done(root,pts,I.length);
+        root.appendChild(reset(root,function(){ ans={}; pts=0; draw(); }));
+      }
+      draw();
+    }
+
+    function printKey(host,cfg){
+      var t=el("table","rev"), rows=[];
+      if(cfg.type==="order") cfg.items.forEach(function(x,i){ rows.push([String(i+1),x]); });
+      if(cfg.type==="match") cfg.pairs.forEach(function(p){ rows.push([p[0],p[1]]); });
+      if(cfg.type==="error") cfg.sets.forEach(function(s,i){ rows.push(["Box "+(i+1)+": "+s.s[s.bad],s.fix]); });
+      if(cfg.type==="tf") cfg.items.forEach(function(x,i){ rows.push([(i+1)+". "+x.s,(x.t?"True. ":"False. ")+x.e]); });
+      var h=el("tr"); [cfg.type==="order"?"Step":cfg.type==="match"?"Term":cfg.type==="error"?"Wrong statement":"Statement", cfg.type==="order"?"Event":cfg.type==="match"?"Match":cfg.type==="error"?"Correction":"Answer"].forEach(function(x){ h.appendChild(el("th",null,x)); }); t.appendChild(h);
+      rows.forEach(function(r){ var tr=el("tr"); r.forEach(function(x){ tr.appendChild(el("td",null,x)); }); t.appendChild(tr); });
+      host.textContent=""; host.appendChild(el("p",null,"Answer key (the interactive version is in the app):")); host.appendChild(t);
+    }
+
+    var ENG={order:order,match:match,error:error,tf:tf};
+    CL.zone=function(root,cfg){ if(!root||!cfg) return; ENG[cfg.type](root,cfg); var pk=root.parentNode.querySelector(".zone-print"); if(pk) printKey(pk,cfg); };
+  })();
+
+  // ---------- Print buttons (any chapter) ----------
+  document.addEventListener("click", function(e){
+    if(e.target.classList && e.target.classList.contains("print-btn")){ try{ drawLinks(); window.print(); }catch(err){} }
+  });
+
+  CL.initStory = initStory; CL.initArena = initArena; CL.drawLinks = drawLinks; CL.buildMindMaps = buildMindMaps;
+  applyTheme(); render(); route(); buildMindMaps(); loadManifest(); if(PREVIEW){ auth = {state:"open"}; } setLock(); bindCloud();
+  window.addEventListener("hashchange", function(){ setTimeout(drawLinks, 30); });
+})();
+</script>
+<script type="module" src="firebase-sync.js"></script>
+</body>
+</html>
