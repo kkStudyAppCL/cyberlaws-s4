@@ -5,12 +5,12 @@
 // 1. Paste your Firebase web-app config below.  2. Put the teacher's e-mail (lower case) in ADMIN_EMAILS
 //    and in firestore.rules (they must match).
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyDV5A1w0tplR_5FIf-RHnkAfKLgasdf44s",
+  authDomain: "cyberlaws-s4.firebaseapp.com",
+  projectId: "cyberlaws-s4",
+  storageBucket: "cyberlaws-s4.firebasestorage.app",
+  messagingSenderId: "919067551498",
+  appId: "1:919067551498:web:551f1dce8836ee99363cf3"
 };
 const ADMIN_EMAILS = ["teacher@example.com"];
 // Firebase App Check (README, Part E): makes the database answer only this website.
