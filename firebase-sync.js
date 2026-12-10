@@ -5,18 +5,19 @@
 // 1. Paste your Firebase web-app config below.  2. Put the teacher's e-mail (lower case) in ADMIN_EMAILS
 //    and in firestore.rules (they must match).
 const firebaseConfig = {
-  apiKey: "AIzaSyDV5A1w0tplR_5FIf-RHnkAfKLgasdf44s",
-  authDomain: "cyberlaws-s4.firebaseapp.com",
-  projectId: "cyberlaws-s4",
-  storageBucket: "cyberlaws-s4.firebasestorage.app",
-  messagingSenderId: "919067551498",
-  appId: "1:919067551498:web:551f1dce8836ee99363cf3"
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
 };
-const ADMIN_EMAILS = ["kolimarathi@gmail.com"];
+const ADMIN_EMAILS = ["teacher@example.com"];
 // Firebase App Check (README, Part E): makes the database answer only this website.
 // Paste your reCAPTCHA v3 SITE key here (leave as is to switch App Check off).
 const APPCHECK_SITE_KEY = "PASTE_RECAPTCHA_V3_SITE_KEY";
 
+const EXPIRED = "Your access period has ended. Contact Admin.";
 const BLOCKED = "Either not registered or if registered registration is not approved by admin. Contact Admin";
 
 if (firebaseConfig.apiKey.startsWith("PASTE")) {
@@ -41,7 +42,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
   const KEY = "cyberlaws-sem4-progress-v1";
   const authCbs = [], flagCbs = [];
   let status = { state: "init", notice: "", user: null, student: null, isAdmin: false };
-  let lastFlags = null, registering = false, watchers = [], beatTimer = null, progressHandler = null;
+  let accessUntil = 0, lastFlags = null, registering = false, watchers = [], beatTimer = null, progressHandler = null;
 
   const emit = () => authCbs.forEach(cb => cb(status));
   // Append-only activity log of the teacher's actions (integrity and accountability)
@@ -53,7 +54,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     watchers.forEach(u => { try { u(); } catch (e) {} }); watchers = [];
     if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
     if (progressHandler) { document.removeEventListener("cl-progress", progressHandler); progressHandler = null; }
-    lastFlags = null;
+    lastFlags = null; accessUntil = 0;
   };
   const watchFlags = () => {
     watchers.push(F.onSnapshot(F.doc(db, "config", "chapters"), snap => {
@@ -73,6 +74,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
   function startPresence(user, student) {
     const since = Number(sessionStorage.getItem("cl-hit")) || Date.now();
     const beat = () => {
+      if (accessUntil && Date.now() > accessUntil) { sessionStorage.setItem("cl-notice", EXPIRED); A.signOut(auth); return; }
       if (document.visibilityState === "hidden") return;
       F.setDoc(F.doc(db, "presence", user.uid), { name: student.name || "", email: user.email || "", since, ts: Date.now() }).catch(() => {});
     };
@@ -94,12 +96,33 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     let snap;
     try { snap = await F.getDocFromServer(F.doc(db, "students", user.uid)); }
     catch (e) { set({ state: "error", notice: "Could not reach the server. Check your internet connection and try again." }); return; }
-    if (!snap.exists() || snap.data().approved !== true) {
+    // e-mail verification: once the student has clicked the link, record it (the rules check the token)
+    let student = snap.exists() ? snap.data() : {};
+    if (snap.exists()) {
+      try {
+        await user.reload();
+        if (user.emailVerified && student.verified !== true) {
+          await user.getIdToken(true);
+          await F.updateDoc(F.doc(db, "students", user.uid), { verified: true });
+          student = Object.assign({}, student, { verified: true });
+        }
+      } catch (e) { console.warn("verify:", e.message); }
+    }
+    if (!snap.exists() || student.approved !== true) {
       sessionStorage.setItem("cl-notice", BLOCKED);
       await A.signOut(auth);
       return;
     }
-    const student = snap.data();
+    // access end date set by the teacher
+    try {
+      const ac = await F.getDocFromServer(F.doc(db, "config", "access"));
+      accessUntil = ac.exists() ? (Number(ac.data().until) || 0) : 0;
+    } catch (e) { accessUntil = 0; }
+    if (accessUntil && Date.now() > accessUntil) {
+      sessionStorage.setItem("cl-notice", EXPIRED);
+      await A.signOut(auth);
+      return;
+    }
     set({ state: "approved", user, student });
     watchFlags();
     countHit(user, student); startPresence(user, student);
@@ -111,6 +134,10 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
         A.signOut(auth);
       }
     }));
+    watchers.push(F.onSnapshot(F.doc(db, "config", "access"), s => {
+      accessUntil = s.exists() ? (Number(s.data().until) || 0) : 0;
+      if (accessUntil && Date.now() > accessUntil) { sessionStorage.setItem("cl-notice", EXPIRED); A.signOut(auth); }
+    }, () => {}));
     // keep watching the student's own record: if the teacher un-approves, lock at once
     watchers.push(F.onSnapshot(F.doc(db, "students", user.uid), s => {
       if (s.exists() && s.data().approved !== true) { sessionStorage.setItem("cl-notice", BLOCKED); A.signOut(auth); }
@@ -123,7 +150,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
   const friendly = (e) => {
     const c = (e && e.code) || "";
     if (c === "auth/email-already-in-use") return "This e-mail is already registered. Use Login, or Forgot password.";
-    if (c === "auth/weak-password") return "Choose a stronger password (at least 8 characters).";
+    if (c === "auth/weak-password") return "Choose a stronger password (at least 10 characters).";
     if (c === "auth/invalid-email") return "That e-mail address does not look right.";
     if (c === "auth/network-request-failed") return "No internet connection. Please try again.";
     if (c === "auth/too-many-requests") return "Too many attempts. Wait a few minutes and try again.";
@@ -158,10 +185,15 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
           name: d.name, email: d.email.toLowerCase(), roll: d.roll, programme: d.programme,
           approved: false, hits: 0, createdAt: Date.now()
         });
+        try { await A.sendEmailVerification(cred.user); } catch (e) { console.warn("verification mail:", e.message); }
       } catch (e) { throw new Error(friendly(e)); }
       finally { registering = false; try { await A.signOut(auth); } catch (e) {} }
     },
     logout() { return A.signOut(auth); },
+    async resendVerification() {
+      try { if (auth.currentUser && !auth.currentUser.emailVerified) await A.sendEmailVerification(auth.currentUser); }
+      catch (e) { throw new Error(friendly(e)); }
+    },
     async resetPassword(email) { try { await A.sendPasswordResetEmail(auth, email); } catch (e) { throw new Error(friendly(e)); } },
     // ---- content (served by Firestore rules only to approved students and the teacher)
     async getContent(view) {
@@ -193,6 +225,11 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     onAudit(cb) {
       return F.onSnapshot(F.query(F.collection(db, "audit"), F.orderBy("ts", "desc"), F.limit(60)), q => cb(q.docs.map(d => d.data())), e => console.warn("audit:", e.message));
     },
+    setAccessUntil(ms) {
+      audit(ms ? "access end date set" : "access end date cleared", ms ? new Date(ms).toISOString().slice(0, 10) : "");
+      return ms ? F.setDoc(F.doc(db, "config", "access"), { until: ms, updated: Date.now() }) : F.deleteDoc(F.doc(db, "config", "access"));
+    },
+    onAccess(cb) { return F.onSnapshot(F.doc(db, "config", "access"), s => cb(s.exists() ? (Number(s.data().until) || 0) : 0), () => {}); },
     onStats(cb) { return F.onSnapshot(F.doc(db, "stats", "hits"), s => cb(s.exists() ? s.data() : { total: 0 }), () => {}); }
   };
   document.dispatchEvent(new CustomEvent("cl-cloud-ready"));
