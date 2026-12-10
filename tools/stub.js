@@ -76,7 +76,7 @@
       if(p1.length < 10){ msg = "Use a password of at least 10 characters."; draw(); return; }
       if(p1 !== p2){ msg = "The two passwords are not the same."; draw(); return; }
       busy = true; draw();
-      C().register(d, p1).then(function(){ busy = false; rv = {}; tab = "login"; msg = "Registration received. You can log in after the admin approves it."; draw(); }).catch(function(x){ busy = false; msg = x.message; draw(); });
+      C().register(d, p1).then(function(){ busy = false; rv = {}; tab = "login"; msg = "Registration received. We sent a link to your e-mail (check spam too). Click it, then log in once. The admin can approve you only after your e-mail is verified."; draw(); }).catch(function(x){ busy = false; msg = x.message; draw(); });
     }
   });
   function bind(){ if(!C()) return; if(!C().configured){ draw(); return; } C().onAuth(onAuth); }
