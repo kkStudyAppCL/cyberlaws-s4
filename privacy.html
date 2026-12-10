@@ -36,12 +36,14 @@ a{color:var(--accent)}
 <table>
 <tr><th>Data</th><th>Why</th></tr>
 <tr><td>Full name, e-mail id, roll or enrolment number, programme and year (nothing else is asked: no mobile number, no address)</td><td>To check that you are a real student of this course before the Teacher approves your access.</td></tr>
+<tr><td>Whether your e-mail address is verified</td><td>To make sure the address is yours. We send you a link; the Teacher approves only verified addresses.</td></tr>
 <tr><td>Password</td><td>To log you in. It is handled by Google Firebase Authentication and stored in protected form. The Teacher cannot see it.</td></tr>
 <tr><td>Approval status, date of registration</td><td>To decide whether you may see the notes.</td></tr>
 <tr><td>Number of times you open the app (hits) and date of last login</td><td>To count how the app is used.</td></tr>
 <tr><td>Online now (your name, e-mail and the time the app was last open)</td><td>To show the Teacher how many students are using the app at the moment.</td></tr>
 <tr><td>A random device code, stored on your device and in the database</td><td>To allow only one login at a time. If your account is opened on another device, the first one is logged out.</td></tr>
 <tr><td>A hidden identifying mark inside the notes you see (invisible characters that stand for a code linked to your account)</td><td>To trace the source if the notes are copied and published without permission. The mark does not contain your name or e-mail; only the Teacher can link it to you.</td></tr>
+<tr><td>Your name and e-mail shown faintly over the notes on screen and in prints</td><td>So that a photo or copy of the notes shows whose login it came from.</td></tr>
 <tr><td>Your progress (which topics you ticked as studied)</td><td>So your progress follows you when you log in again.</td></tr>
 </table>
 <p>We do <b>not</b> collect your location, contacts, photos or anything from your device. We do not sell your data and do not use it for advertising.</p></section>
@@ -50,6 +52,7 @@ a{color:var(--accent)}
 
 <section><h2>4. Who can see your data</h2>
 <ul><li>The Teacher can see your registration details, hits, last login and online status. Actions of the Teacher (approving, deleting, publishing) are recorded in a log that cannot be edited.</li>
+<li>Your access may end on a date set by the Teacher (for example the end of the semester). You are also logged out after 30 minutes without activity.</li>
 <li>You can see only your own record. Other students cannot see your data.</li>
 <li>Google (Firebase) stores and processes the data on our behalf, in a data centre in <span class="fill">[FILL IN region, e.g. Mumbai, India]</span>.</li></ul>
 <p class="small">Google Fonts and Google reCAPTCHA (used by Firebase App Check to keep out automated abuse) may receive your IP address and device information when the page loads.</p></section>
