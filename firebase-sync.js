@@ -38,7 +38,12 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     } catch (e) { console.warn("App Check:", e.message); }
   }
   const auth = A.getAuth(app);
-  const db = F.getFirestore(app);          // memory cache only: nothing is kept for offline use
+  // memory cache only: nothing is kept for offline use. Auto-detect lets the database fall back to
+  // long polling when a network, proxy or browser blocks the streaming connection (a common cause of writes that never finish).
+  let db;
+  try { db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); } catch (e) { db = F.getFirestore(app); }
+  // a write that gets no answer must not hang for ever
+  const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("no answer from the database for " + what + " within " + Math.round(ms / 1000) + " seconds"), { code: "timeout" })), ms))]);
   const KEY = "cyberlaws-sem4-progress-v1";
   const authCbs = [], flagCbs = [];
   let status = { state: "init", notice: "", user: null, student: null, isAdmin: false };
@@ -206,11 +211,11 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
       return s.data().html;
     },
     // ---- teacher only
-    setFlags(map) { audit("chapter switches changed"); return F.setDoc(F.doc(db, "config", "chapters"), { enabled: map, updated: Date.now() }); },
+    setFlags(map) { audit("chapter switches changed"); return within(F.setDoc(F.doc(db, "config", "chapters"), { enabled: map, updated: Date.now() }), 20000, "the switches"); },
     async putContent(view, html) {
-      await F.setDoc(F.doc(db, "content", view), { html, updated: Date.now() });
+      await within(F.setDoc(F.doc(db, "content", view), { html, updated: Date.now() }), 40000, "the upload of " + view);
       audit("published", view);
-      await F.setDoc(F.doc(db, "config", "published"), { [view]: Date.now() }, { merge: true });
+      await within(F.setDoc(F.doc(db, "config", "published"), { [view]: Date.now() }, { merge: true }), 20000, "the upload record");
     },
     onPublished(cb) { return F.onSnapshot(F.doc(db, "config", "published"), s => cb(s.exists() ? s.data() : {}), () => {}); },
     onStudents(cb) {
@@ -218,11 +223,11 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     },
     async deleteStudent(uid) {
       audit("deleted student record", uid);
-      await F.deleteDoc(F.doc(db, "students", uid));
-      try { await F.deleteDoc(F.doc(db, "sessions", uid)); } catch (e) {}
-      try { await F.deleteDoc(F.doc(db, "presence", uid)); } catch (e) {}
+      await within(F.deleteDoc(F.doc(db, "students", uid)), 20000, "the delete");
+      try { await within(F.deleteDoc(F.doc(db, "sessions", uid)), 8000, "session"); } catch (e) {}
+      try { await within(F.deleteDoc(F.doc(db, "presence", uid)), 8000, "presence"); } catch (e) {}
     },
-    setApproved(uid, v) { audit(v ? "approved" : "un-approved", uid); return F.updateDoc(F.doc(db, "students", uid), { approved: !!v, approvedAt: Date.now() }); },
+    setApproved(uid, v) { audit(v ? "approved" : "un-approved", uid); return within(F.updateDoc(F.doc(db, "students", uid), { approved: !!v, approvedAt: Date.now() }), 20000, "the approval"); },
     onPresence(cb) {
       return F.onSnapshot(F.collection(db, "presence"), q => cb(q.docs.map(d => Object.assign({ uid: d.id }, d.data()))), e => console.warn("presence:", e.message));
     },
@@ -234,6 +239,17 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
       return ms ? F.setDoc(F.doc(db, "config", "access"), { until: ms, updated: Date.now() }) : F.deleteDoc(F.doc(db, "config", "access"));
     },
     onAccess(cb) { return F.onSnapshot(F.doc(db, "config", "access"), s => cb(s.exists() ? (Number(s.data().until) || 0) : 0), () => {}); },
+    // Connection check for the teacher: finds out which step fails
+    async diagnose() {
+      const out = [], step = async (name, fn, hint) => { try { const d = await within(fn(), 12000, name); out.push({ ok: true, name, detail: d || "" }); } catch (e) { out.push({ ok: false, name, detail: (e.code || e.message), hint }); } };
+      const u = auth.currentUser;
+      out.push({ ok: !!u, name: "Logged in", detail: u ? u.email : "not logged in" });
+      out.push({ ok: !APPCHECK_SITE_KEY.startsWith("PASTE"), name: "App Check site key in firebase-sync.js", detail: APPCHECK_SITE_KEY.startsWith("PASTE") ? "not set (App Check off in the app)" : "set", info: true });
+      out.push({ ok: ADMIN_EMAILS.includes(((u && u.email) || "").toLowerCase()), name: "Teacher e-mail in firebase-sync.js", detail: ADMIN_EMAILS.join(", ") });
+      await step("Read from the database", async () => { await F.getDocFromServer(F.doc(db, "config", "chapters")); return "ok"; }, "If this fails: rules not published, or App Check is enforced but the site key is missing or wrong, or the domain is not authorised.");
+      await step("Write to the database", async () => { await F.addDoc(F.collection(db, "audit"), { who: (u && u.email) || "", what: "connection test", target: "", ts: Date.now() }); return "ok"; }, "If this fails but reading works: the e-mail in the published firestore.rules differs from your teacher e-mail, or the write connection is blocked (try another network or turn off ad-blockers).");
+      return out;
+    },
     onStats(cb) { return F.onSnapshot(F.doc(db, "stats", "hits"), s => cb(s.exists() ? s.data() : { total: 0 }), () => {}); }
   };
   document.dispatchEvent(new CustomEvent("cl-cloud-ready"));
