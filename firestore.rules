@@ -3,14 +3,24 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // The teacher: replace the e-mail (lower case). It must match ADMIN_EMAILS in firebase-sync.js.
+    // Two ways in: the e-mail below, or the protected "admin" flag set by tools/set-admin-claim.js (README, Part E).
+    // After you have set the flag and logged in again, you may delete the e-mail line so that only the flag counts.
     function isAdmin() {
-      return request.auth != null && request.auth.token.email.lower() == "kolimarathi@gmail.com";
+      return request.auth != null && (
+        request.auth.token.get('admin', false) == true ||
+        request.auth.token.email.lower() == "adminkkcampus@gmail.com");
+    }
+    // Access end date set by the teacher (Admin panel). No date set means no end.
+    function notExpired() {
+      return !exists(/databases/$(database)/documents/config/access)
+        || request.time.toMillis() < get(/databases/$(database)/documents/config/access).data.until;
     }
     // A student whose registration the teacher has approved
     function isApproved() {
       return request.auth != null
         && exists(/databases/$(database)/documents/students/$(request.auth.uid))
-        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.approved == true;
+        && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.approved == true
+        && notExpired();
     }
 
     // Registrations (data minimised: name, e-mail, roll number, programme)
@@ -28,8 +38,15 @@ service cloud.firestore {
         && request.resource.data.roll is string && request.resource.data.roll.size() <= 30
         && request.resource.data.programme is string && request.resource.data.programme.size() <= 40;
       // A student can change only hit counter (+1), last login and progress - never "approved"
-      allow update: if isAdmin() || (request.auth != null && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hits','lastLogin','progress'])
+      // The teacher can approve only a student whose e-mail address is verified
+      allow update: if (isAdmin()
+          && (!('approved' in request.resource.data.diff(resource.data).affectedKeys())
+              || request.resource.data.approved != true
+              || resource.data.get('verified', false) == true))
+        || (request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hits','lastLogin','progress','verified'])
+        && (!('verified' in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.verified == true && request.auth.token.email_verified == true))
         && (!('hits' in request.resource.data.diff(resource.data).affectedKeys())
             || request.resource.data.hits == resource.data.hits + 1)
         && (!('lastLogin' in request.resource.data.diff(resource.data).affectedKeys())
@@ -43,6 +60,13 @@ service cloud.firestore {
     match /content/{page} {
       allow read: if isAdmin() || isApproved();
       allow write: if isAdmin();
+    }
+
+    // Access end date: any logged-in user may read it (so an expired student is told why); only the teacher writes it
+    match /config/access {
+      allow read: if request.auth != null;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['until','updated']);
+      allow delete: if isAdmin();
     }
 
     // Chapter switches and the "published" list
