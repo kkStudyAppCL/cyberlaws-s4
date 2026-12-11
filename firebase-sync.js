@@ -38,10 +38,10 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     } catch (e) { console.warn("App Check:", e.message); }
   }
   const auth = A.getAuth(app);
-  // memory cache only: nothing is kept for offline use. Auto-detect lets the database fall back to
-  // long polling when a network, proxy or browser blocks the streaming connection (a common cause of writes that never finish).
+  // memory cache only: nothing is kept for offline use. Long polling is used on purpose: it is slower to start but is not
+  // stopped by networks, proxies or browsers that block the streaming connection (a common cause of writes that never finish).
   let db;
-  try { db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true }); } catch (e) { db = F.getFirestore(app); }
+  try { db = F.initializeFirestore(app, { experimentalForceLongPolling: true }); } catch (e) { db = F.getFirestore(app); }
   // a write that gets no answer must not hang for ever
   const within = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("no answer from the database for " + what + " within " + Math.round(ms / 1000) + " seconds"), { code: "timeout" })), ms))]);
   const KEY = "cyberlaws-sem4-progress-v1";
