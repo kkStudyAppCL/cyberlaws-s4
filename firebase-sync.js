@@ -107,6 +107,10 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
           student = Object.assign({}, student, { verified: true });
         }
       } catch (e) { console.warn("verify:", e.message); }
+      // students who registered before verification existed: send them the link once, so the teacher can approve them
+      try {
+        if (!user.emailVerified && !sessionStorage.getItem("cl-vsent")) { sessionStorage.setItem("cl-vsent", "1"); await A.sendEmailVerification(user); }
+      } catch (e) { console.warn("verification mail:", e.message); }
     }
     if (!snap.exists() || student.approved !== true) {
       sessionStorage.setItem("cl-notice", BLOCKED);
@@ -140,7 +144,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     }, () => {}));
     // keep watching the student's own record: if the teacher un-approves, lock at once
     watchers.push(F.onSnapshot(F.doc(db, "students", user.uid), s => {
-      if (s.exists() && s.data().approved !== true) { sessionStorage.setItem("cl-notice", BLOCKED); A.signOut(auth); }
+      if (!s.exists() || s.data().approved !== true) { sessionStorage.setItem("cl-notice", BLOCKED); A.signOut(auth); }
     }));
     document.dispatchEvent(new CustomEvent("cl-progress-remote", { detail: student.progress || {} }));
     progressHandler = e => { F.updateDoc(F.doc(db, "students", user.uid), { progress: e.detail }).catch(() => {}); };
