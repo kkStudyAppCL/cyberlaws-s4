@@ -48,7 +48,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
   const KEY = "cyberlaws-sem4-progress-v1";
   const authCbs = [], flagCbs = [];
   let status = { state: "init", notice: "", user: null, student: null, isAdmin: false };
-  let selfDeleting = false, accessUntil = 0, lastFlags = null, registering = false, watchers = [], beatTimer = null, progressHandler = null;
+  let verifyFailed = "", selfDeleting = false, accessUntil = 0, lastFlags = null, registering = false, watchers = [], beatTimer = null, progressHandler = null;
 
   const emit = () => authCbs.forEach(cb => cb(status));
   // Append-only activity log of the teacher's actions (integrity and accountability)
@@ -98,9 +98,10 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
       watchFlags();
       return;
     }
+    if (location.hash === "#verify") { set({ state: "verify", user }); return; }   // student's own check page
     set({ state: "checking", user });
     let snap;
-    try { snap = await F.getDocFromServer(F.doc(db, "students", user.uid)); }
+    try { snap = await within(F.getDocFromServer(F.doc(db, "students", user.uid)), 15000, "reading your record"); }
     catch (e) { set({ state: "error", notice: "Could not reach the server. Check your internet connection and try again." }); return; }
     // e-mail verification: once the student has clicked the link, record it (the rules check the token)
     let student = snap.exists() ? snap.data() : {};
@@ -110,11 +111,16 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
         if (user.emailVerified) {
           await user.getIdToken(true);    // fresh token: the database rules read "e-mail verified" from it
           if (student.verified !== true) {
-            await F.updateDoc(F.doc(db, "students", user.uid), { verified: true });
+            try {
+              await within(F.updateDoc(F.doc(db, "students", user.uid), { verified: true }), 12000, "recording your verification");
+            } catch (e1) {
+              await new Promise(r => setTimeout(r, 1500)); await user.getIdToken(true);
+              await within(F.updateDoc(F.doc(db, "students", user.uid), { verified: true }), 12000, "recording your verification");
+            }
             student = Object.assign({}, student, { verified: true });
           }
         }
-      } catch (e) { console.warn("verify:", e.message); }
+      } catch (e) { console.warn("verify:", e.message); verifyFailed = (e && (e.code || e.message)) || "unknown"; }
       // students who registered before verification existed: send them the link once, so the teacher can approve them
       try {
         if (!user.emailVerified && !sessionStorage.getItem("cl-vsent")) { sessionStorage.setItem("cl-vsent", "1"); await A.sendEmailVerification(user); }
@@ -128,7 +134,8 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
       return;
     }
     if (student.approved !== true || student.selfDeleted === true) {
-      sessionStorage.setItem("cl-notice", BLOCKED);
+      sessionStorage.setItem("cl-notice", BLOCKED + (verifyFailed ? " (Your e-mail is verified but it could not be recorded: " + verifyFailed + ". Open this site with #verify at the end of the address and log in there.)" : ""));
+      verifyFailed = "";
       await A.signOut(auth);
       return;
     }
@@ -236,6 +243,32 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
         if (e && (e.code === "auth/wrong-password" || e.code === "auth/invalid-credential")) throw new Error("That password is not correct.");
         throw new Error(e && e.code === "not-verified" ? e.message : (e && e.code === "timeout" ? e.message : friendly(e)));
       }
+    },
+    // Student's own check page: open  your-site/#verify  and log in
+    async verifyReport() {
+      const out = [], add = (ok, name, detail, hint) => out.push({ ok, name, detail, hint });
+      const u = auth.currentUser;
+      add(!!u, "Logged in", u ? u.email : "no");
+      if (!u) return out;
+      try { await u.reload(); add(u.emailVerified, "Firebase says your e-mail is verified", u.emailVerified ? "yes" : "no", "Click the link in the e-mail first (check spam)."); }
+      catch (e) { add(false, "Reload your login", e.code || e.message); }
+      try {
+        const tok = await u.getIdToken(true), p = JSON.parse(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        add(p.email_verified === true, "Your login token says verified", String(p.email_verified));
+      } catch (e) { add(false, "Fresh login token", e.code || e.message); }
+      let snap = null;
+      try { snap = await within(F.getDocFromServer(F.doc(db, "students", u.uid)), 12000, "reading your record"); add(snap.exists(), "Your registration record exists", snap.exists() ? "yes" : "no (the teacher deleted it)"); }
+      catch (e) { add(false, "Read your record", e.code || e.message); }
+      if (snap && snap.exists()) {
+        const d = snap.data();
+        add(d.verified === true, "Record says verified", d.verified === true ? "yes" : "no");
+        add(d.approved === true, "Approved by the teacher", d.approved === true ? "yes" : "not yet (this is normal until the teacher approves)");
+        if (u.emailVerified && d.verified !== true) {
+          try { await within(F.updateDoc(F.doc(db, "students", u.uid), { verified: true }), 12000, "the update"); add(true, "Recorded your verification just now", "done"); }
+          catch (e) { add(false, "Record your verification", e.code || e.message, "Send this line to the teacher. permission-denied means the rules in Firebase are not the latest."); }
+        }
+      }
+      return out;
     },
     async resendVerification() {
       try { if (auth.currentUser && !auth.currentUser.emailVerified) await A.sendEmailVerification(auth.currentUser); }

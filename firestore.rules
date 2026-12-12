@@ -20,6 +20,7 @@ service cloud.firestore {
       return request.auth != null
         && exists(/databases/$(database)/documents/students/$(request.auth.uid))
         && get(/databases/$(database)/documents/students/$(request.auth.uid)).data.approved == true
+        && request.auth.token.email_verified == true
         && notExpired();
     }
 
@@ -38,21 +39,24 @@ service cloud.firestore {
         && request.resource.data.roll is string && request.resource.data.roll.size() <= 30
         && request.resource.data.programme is string && request.resource.data.programme.size() <= 40;
       // A student can change only hit counter (+1), last login and progress - never "approved"
-      // The teacher can approve only a student whose e-mail address is verified
-      allow update: if (isAdmin()
-          && (!('approved' in request.resource.data.diff(resource.data).affectedKeys())
-              || request.resource.data.approved != true
-              || resource.data.get('verified', false) == true))
+      // The teacher can change anything; a student can change only: hits (+1), last login, progress, the
+      // e-mail-verified flag (only when the login really is verified), and ending their own account.
+      allow update: if isAdmin()
         || (request.auth != null && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hits','lastLogin','progress','verified'])
-        && (!('verified' in request.resource.data.diff(resource.data).affectedKeys())
-            || (request.resource.data.verified == true && request.auth.token.email_verified == true))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hits','lastLogin','progress','verified','selfDeleted','selfDeletedAt','approved'])
         && (!('hits' in request.resource.data.diff(resource.data).affectedKeys())
             || request.resource.data.hits == resource.data.hits + 1)
         && (!('lastLogin' in request.resource.data.diff(resource.data).affectedKeys())
             || request.resource.data.lastLogin is number)
         && (!('progress' in request.resource.data.diff(resource.data).affectedKeys())
-            || (request.resource.data.progress is map && request.resource.data.progress.size() <= 60)));
+            || (request.resource.data.progress is map && request.resource.data.progress.size() <= 60))
+        && (!('verified' in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.verified == true && request.auth.token.email_verified == true))
+        && (!('selfDeleted' in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.selfDeleted == true && request.resource.data.selfDeletedAt is number
+                && request.resource.data.approved == false && request.auth.token.email_verified == true))
+        && (!('approved' in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.approved == false && request.resource.data.get('selfDeleted', false) == true)));
       allow delete: if isAdmin();
     }
 
@@ -77,7 +81,8 @@ service cloud.firestore {
 
     // Who is online now (each approved student writes only their own line)
     match /presence/{uid} {
-      allow read, delete: if isAdmin();
+      allow read: if isAdmin();
+      allow delete: if isAdmin() || (isApproved() && request.auth.uid == uid);
       allow create, update: if isApproved() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','email','since','ts'])
         && request.resource.data.email.lower() == request.auth.token.email.lower();
@@ -88,7 +93,7 @@ service cloud.firestore {
       allow read: if isAdmin() || (isApproved() && request.auth.uid == uid);
       allow create, update: if isApproved() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['sid','ts']);
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || (isApproved() && request.auth.uid == uid);
     }
 
     // Activity log of the teacher's actions: append-only, nobody can edit or erase it
