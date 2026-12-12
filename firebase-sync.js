@@ -18,6 +18,7 @@ const ADMIN_EMAILS = ["adminkkcampus@gmail.com"];
 const APPCHECK_SITE_KEY = "6Lca_0MuAAAAAFRcp53xeqEi-z6YxXyRZFR1rcZN";
 
 const EXPIRED = "Your access period has ended. Contact Admin.";
+const VERIFYFIRST = "Please verify your e-mail first: we have sent you the link again. Click it, then log in.";
 const BLOCKED = "Either not registered or if registered registration is not approved by admin. Contact Admin";
 
 if (firebaseConfig.apiKey.startsWith("PASTE")) {
@@ -47,7 +48,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
   const KEY = "cyberlaws-sem4-progress-v1";
   const authCbs = [], flagCbs = [];
   let status = { state: "init", notice: "", user: null, student: null, isAdmin: false };
-  let accessUntil = 0, lastFlags = null, registering = false, watchers = [], beatTimer = null, progressHandler = null;
+  let selfDeleting = false, accessUntil = 0, lastFlags = null, registering = false, watchers = [], beatTimer = null, progressHandler = null;
 
   const emit = () => authCbs.forEach(cb => cb(status));
   // Append-only activity log of the teacher's actions (integrity and accountability)
@@ -106,10 +107,12 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     if (snap.exists()) {
       try {
         await user.reload();
-        if (user.emailVerified && student.verified !== true) {
-          await user.getIdToken(true);
-          await F.updateDoc(F.doc(db, "students", user.uid), { verified: true });
-          student = Object.assign({}, student, { verified: true });
+        if (user.emailVerified) {
+          await user.getIdToken(true);    // fresh token: the database rules read "e-mail verified" from it
+          if (student.verified !== true) {
+            await F.updateDoc(F.doc(db, "students", user.uid), { verified: true });
+            student = Object.assign({}, student, { verified: true });
+          }
         }
       } catch (e) { console.warn("verify:", e.message); }
       // students who registered before verification existed: send them the link once, so the teacher can approve them
@@ -117,8 +120,21 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
         if (!user.emailVerified && !sessionStorage.getItem("cl-vsent")) { sessionStorage.setItem("cl-vsent", "1"); await A.sendEmailVerification(user); }
       } catch (e) { console.warn("verification mail:", e.message); }
     }
-    if (!snap.exists() || student.approved !== true) {
+    if (!snap.exists()) {
+      // the teacher deleted this record: remove the leftover login too, so nothing stays behind in Firebase
+      try { await user.delete(); } catch (e) { console.warn("remove login:", e.message); }
       sessionStorage.setItem("cl-notice", BLOCKED);
+      await A.signOut(auth);
+      return;
+    }
+    if (student.approved !== true || student.selfDeleted === true) {
+      sessionStorage.setItem("cl-notice", BLOCKED);
+      await A.signOut(auth);
+      return;
+    }
+    if (!user.emailVerified) {
+      sessionStorage.setItem("cl-notice", VERIFYFIRST);
+      try { await A.sendEmailVerification(user); } catch (e) {}
       await A.signOut(auth);
       return;
     }
@@ -149,6 +165,7 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
     }, () => {}));
     // keep watching the student's own record: if the teacher un-approves, lock at once
     watchers.push(F.onSnapshot(F.doc(db, "students", user.uid), s => {
+      if (selfDeleting) return;
       if (!s.exists() || s.data().approved !== true) { sessionStorage.setItem("cl-notice", BLOCKED); A.signOut(auth); }
     }));
     document.dispatchEvent(new CustomEvent("cl-progress-remote", { detail: student.progress || {} }));
@@ -199,6 +216,27 @@ if (firebaseConfig.apiKey.startsWith("PASTE")) {
       finally { registering = false; try { await A.signOut(auth); } catch (e) {} }
     },
     logout() { return A.signOut(auth); },
+    // a student ends their own account: needs the password, ends the login, keeps a tagged record for the teacher
+    async selfDelete(password) {
+      const u = auth.currentUser;
+      if (!u || !u.email) throw new Error("Not logged in.");
+      try {
+        await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, password));
+        await u.reload();
+        if (!u.emailVerified) throw Object.assign(new Error("Verify your e-mail first."), { code: "not-verified" });
+        selfDeleting = true;
+        if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+        try { await within(F.deleteDoc(F.doc(db, "presence", u.uid)), 8000, "presence"); } catch (e) {}
+        try { await within(F.deleteDoc(F.doc(db, "sessions", u.uid)), 8000, "session"); } catch (e) {}
+        await within(F.updateDoc(F.doc(db, "students", u.uid), { selfDeleted: true, selfDeletedAt: Date.now(), approved: false }), 20000, "the account deletion");
+        sessionStorage.setItem("cl-notice", "Your account has been deleted. You can no longer log in.");
+        await A.deleteUser(u);
+      } catch (e) {
+        selfDeleting = false;
+        if (e && (e.code === "auth/wrong-password" || e.code === "auth/invalid-credential")) throw new Error("That password is not correct.");
+        throw new Error(e && e.code === "not-verified" ? e.message : (e && e.code === "timeout" ? e.message : friendly(e)));
+      }
+    },
     async resendVerification() {
       try { if (auth.currentUser && !auth.currentUser.emailVerified) await A.sendEmailVerification(auth.currentUser); }
       catch (e) { throw new Error(friendly(e)); }
